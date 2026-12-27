@@ -19,8 +19,8 @@ class Settings(BaseSettings):
 
     # Weather API settings
     weather_api_base_url: str = Field(default="https://api.open-meteo.com/v1")
-    # Seconds to wait for Open-Meteo before returning an error. One request can make two calls
-    # in a row, and both have to fit inside the Lambda's own timeout.
+    # Seconds Open-Meteo can go without responding before the app returns an error. Kept well
+    # under the Lambda's timeout, so the app can answer before it is stopped.
     weather_api_timeout: int = Field(default=10)
 
     # Health check settings

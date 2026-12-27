@@ -45,8 +45,8 @@ resource "aws_lambda_function" "api" {
   package_type = "Image"
   image_uri    = var.image_uri
 
-  # Seconds. Leaves room for two slow Open-Meteo calls in a row, so the app can return its own
-  # error, and stops a stuck request before API Gateway gives up at 30.
+  # Seconds. Longer than the app waits for Open-Meteo, so the app can return its own error, and
+  # shorter than API Gateway's 30, so a stuck request does not outlive its caller.
   timeout = 25
 
   # MB. Lambda gives a function more CPU as its memory goes up.
