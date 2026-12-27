@@ -1,0 +1,69 @@
+# Split the Terraform into modules
+
+**Status:** In progress
+**Type:** Project
+**Phases:** 2
+**Depends on:** None
+**Intent:** None
+
+## Goal
+Make `infrastructure/` easy to read and reuse, without changing anything that is running.
+
+## Summary
+- Nothing changes for API users. It prepares for separate dev and prod environments.
+
+**Done when:** the modules are live, and Terraform created and destroyed nothing to get there.
+
+## Context
+- `infrastructure/main.tf` holds all 13 resources in one 189-line file. State is in S3.
+- CI uses Terraform 1.5.0 (`TF_VERSION` in both `infrastructure-*.yml`); the laptop has 1.13.1.
+- `infrastructure-plan.yml` plans on pull requests. Applying is manual, through
+  `infrastructure-deploy.yml`, which doesn't stop for approval.
+- `build-and-deploy.yml` relies on the names of the ECR repository and the Lambda function.
+
+## Risk
+Medium: a Terraform change to live resources. If a `moved` block is missing, Terraform would
+delete and recreate that resource. Mitigation: never merge or apply Phase 1 unless the plan shows
+0 to add and 0 to destroy.
+
+## Changes
+
+| Module | Resources |
+| --- | --- |
+| `infrastructure/modules/registry/` | ECR repository, lifecycle policy |
+| `infrastructure/modules/lambda/` | function, role, basic policy attachment, log group |
+| `infrastructure/modules/gateway/` | API, integration, both routes, stage, log group, Lambda permission |
+
+- `infrastructure/main.tf` - backend, provider and the three module calls
+- `infrastructure/moved.tf` - new. One `moved` block per resource, 13 in all
+- `infrastructure/outputs.tf` - same output names; the deploy workflow reads them
+- `.github/workflows/infrastructure-*.yml` - `TF_VERSION` 1.13.1, with a matching
+  `required_version`
+
+## Phases
+
+### Phase 1 - Restructure only
+**Built by:** Claude (owner, 2026-12-27)
+**Gate:** `terraform fmt -check -recursive` and `terraform validate` pass, and the plan on the
+pull request shows 13 moved, 0 to add, 0 to destroy. After applying, a second plan shows no
+changes and `/dev/api/health` returns 200.
+
+### Phase 2 - Fix what the scan found
+A separate pull request, because this one does change live settings. Go through the Checkov
+findings (notes in `.caddis/backlog.private.md`), fix or skip each with a reason, lower the
+Lambda timeout from 900 seconds to under API Gateway's 30, and remove `--soft-fail` from
+`security-checks.yml`.
+**Gate:** the Terraform scan passes without `--soft-fail`, and the plan shows only the intended
+changes.
+
+## Verification
+1. The outputs are the same before and after
+2. The app deploys through `build-and-deploy.yml` after the apply
+
+## Decisions During Build
+- 2026-12-27, Phase 1: each module also declares its AWS provider version and has its own
+  `variables.tf` and `outputs.tf`. `required_version` is `~> 1.13.1`, so 1.13 patches only.
+- 2026-12-27, Phase 1: rehearsed against a local fake AWS (moto). 13 moved, 0 to add,
+  0 to destroy, same outputs. Without `moved.tf` the same plan destroys and recreates all 13.
+- Phase 1 is not DONE until the real plan, the apply and the health check pass. Apply from `main`
+  after merging. Once applied, never apply an older commit: it would recreate everything.

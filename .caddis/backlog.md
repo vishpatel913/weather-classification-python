@@ -14,12 +14,13 @@ Security details stay out of this file because the repo is public. They go in
 
 Files are in `.caddis/projects/active/`.
 
-1. `project-weather-domain-split` (**DDD**)
-2. `task-hourly-forecast-length` (**PY**)
-3. `task-ci-security-checks` (**INF**)
-4. `project-aws-access-automation` (**INF**)
-5. `project-api-authentication` (**INF**), after 4
-6. `project-dev-prod-environments` (**INF**), after 4
+1. `project-terraform-modules` (**INF**) - next
+2. `project-aws-access-automation` (**INF**)
+3. `project-api-authentication` (**INF**), after 2
+4. `project-dev-prod-environments` (**INF**), after 2
+5. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
+
+Any time: `task-hourly-forecast-length` (**PY**)
 
 ## Bugs
 
