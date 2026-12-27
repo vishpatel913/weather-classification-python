@@ -37,6 +37,9 @@ resource "aws_apigatewayv2_route" "api" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "ANY /{proxy+}"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
 }
 
 # API Gateway default route (for root path)
@@ -44,6 +47,31 @@ resource "aws_apigatewayv2_route" "app_root" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "ANY /"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+}
+
+# Health check, open so that monitoring does not need a token
+resource "aws_apigatewayv2_route" "health" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /api/health"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+
+  authorization_type = "NONE"
+}
+
+# JWT authorizer: refuses requests without a valid token before they reach the function
+resource "aws_apigatewayv2_authorizer" "jwt" {
+  api_id           = aws_apigatewayv2_api.api.id
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+  name             = "${var.app_name}-jwt-authorizer"
+
+  jwt_configuration {
+    audience = [var.jwt_audience]
+    issuer   = var.jwt_issuer
+  }
 }
 
 # API Gateway deployment

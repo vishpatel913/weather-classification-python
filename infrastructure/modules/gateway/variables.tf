@@ -17,3 +17,13 @@ variable "lambda_invoke_arn" {
   description = "ARN used to call the function"
   type        = string
 }
+
+variable "jwt_audience" {
+  description = "Client ID that tokens must be issued for"
+  type        = string
+}
+
+variable "jwt_issuer" {
+  description = "URL of the token issuer"
+  type        = string
+}

@@ -24,7 +24,7 @@ Make `infrastructure/` easy to read and reuse, without changing anything that is
 ## Risk
 Medium: a Terraform change to live resources. If a `moved` block is missing, Terraform would
 delete and recreate that resource. Mitigation: never merge or apply Phase 1 unless the plan shows
-0 to add and 0 to destroy.
+0 to destroy and nothing to add but the health route.
 
 ## Changes
 
@@ -32,11 +32,13 @@ delete and recreate that resource. Mitigation: never merge or apply Phase 1 unle
 | --- | --- |
 | `infrastructure/modules/registry/` | ECR repository, lifecycle policy |
 | `infrastructure/modules/lambda/` | function, role, basic policy attachment, log group |
-| `infrastructure/modules/gateway/` | API, integration, both routes, stage, log group, Lambda permission |
+| `infrastructure/modules/gateway/` | API, integration, three routes, JWT authorizer, stage, log group, Lambda permission |
+| `infrastructure/modules/auth/` | Cognito user pool and app client |
 
-- `infrastructure/main.tf` - backend, provider and the three module calls
-- `infrastructure/moved.tf` - new. One `moved` block per resource, 13 in all
-- `infrastructure/outputs.tf` - same output names; the deploy workflow reads them
+- `infrastructure/main.tf` - backend, provider and the four module calls
+- `infrastructure/moved.tf` - new. One `moved` block per live resource, 16 in all
+- `infrastructure/outputs.tf` - same output names, which the deploy workflow reads, plus the
+  Cognito ones
 - `.github/workflows/infrastructure-*.yml` - `TF_VERSION` 1.13.1, with a matching
   `required_version`
 
@@ -45,7 +47,7 @@ delete and recreate that resource. Mitigation: never merge or apply Phase 1 unle
 ### Phase 1 - Restructure only
 **Built by:** Claude (owner, 2026-12-27)
 **Gate:** `terraform fmt -check -recursive` and `terraform validate` pass, and the plan on the
-pull request shows 13 moved, 0 to add, 0 to destroy. After applying, a second plan shows no
+pull request shows 16 moved, 1 to add (the health route), 0 to destroy. After applying, a second plan shows no
 changes and `/dev/api/health` returns 200.
 
 ### Phase 2 - Fix what the scan found
@@ -65,5 +67,14 @@ changes.
   `variables.tf` and `outputs.tf`. `required_version` is `~> 1.13.1`, so 1.13 patches only.
 - 2026-12-27, Phase 1: rehearsed against a local fake AWS (moto). 13 moved, 0 to add,
   0 to destroy, same outputs. Without `moved.tf` the same plan destroys and recreates all 13.
+- 2026-12-27, Phase 1: the first real plan showed 9 to destroy. Sign-in from the
+  `add-api-gateway-authorizer` branch (commit `9155a65`) was live but never merged. An apply from
+  `main` then removed the unused JWT secrets and the health route, and failed before Cognito.
+- 2026-12-27, Phase 1: owner chose to keep sign-in. This branch adds the Cognito pool, client,
+  authorizer and health route as they were live, and leaves the JWT secrets out because no code
+  reads them. Most of Phase 1 of `project-api-authentication` is therefore done here.
+- 2026-12-27, Phase 1: rehearsed again from that half-applied state. 16 moved, 1 to add,
+  0 to destroy.
+- Never apply from `main` until this is merged: it would delete Cognito.
 - Phase 1 is not DONE until the real plan, the apply and the health check pass. Apply from `main`
   after merging. Once applied, never apply an older commit: it would recreate everything.

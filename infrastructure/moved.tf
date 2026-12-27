@@ -66,3 +66,18 @@ moved {
   from = aws_lambda_permission.api_gateway
   to   = module.gateway.aws_lambda_permission.api_gateway
 }
+
+moved {
+  from = aws_cognito_user_pool.main
+  to   = module.auth.aws_cognito_user_pool.main
+}
+
+moved {
+  from = aws_cognito_user_pool_client.main
+  to   = module.auth.aws_cognito_user_pool_client.main
+}
+
+moved {
+  from = aws_apigatewayv2_authorizer.jwt
+  to   = module.gateway.aws_apigatewayv2_authorizer.jwt
+}

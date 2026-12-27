@@ -45,6 +45,13 @@ module "lambda" {
   image_uri = "${module.registry.repository_url}:latest"
 }
 
+module "auth" {
+  source = "./modules/auth"
+
+  app_name   = var.app_name
+  aws_region = var.aws_region
+}
+
 module "gateway" {
   source = "./modules/gateway"
 
@@ -52,4 +59,6 @@ module "gateway" {
   stage_name           = var.environment
   lambda_function_name = module.lambda.function_name
   lambda_invoke_arn    = module.lambda.invoke_arn
+  jwt_audience         = module.auth.client_id
+  jwt_issuer           = module.auth.issuer
 }
