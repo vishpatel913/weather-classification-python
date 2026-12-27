@@ -14,8 +14,8 @@ Security details stay out of this file because the repo is public. They go in
 
 Files are in `.caddis/projects/active/`.
 
-1. `task-hourly-forecast-length` - small bug, to learn the workflow
-2. `project-weather-domain-split` - the first real project (**DDD**)
+1. `project-weather-domain-split` (**DDD**)
+2. `task-hourly-forecast-length` (**PY**)
 3. `task-ci-security-checks` (**INF**)
 4. `project-aws-access-automation` (**INF**)
 5. `project-api-authentication` (**INF**), after 4

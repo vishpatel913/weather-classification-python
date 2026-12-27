@@ -2,9 +2,8 @@
 
 **Status:** Pending
 **Type:** Project
-**Builder:** owner
 **Phases:** 4
-**Depends on:** task-hourly-forecast-length.md
+**Depends on:** None
 **Intent:** None
 
 ## Goal

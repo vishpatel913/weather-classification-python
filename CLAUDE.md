@@ -20,8 +20,11 @@ changing anything, and `.caddis/map/STRUCTURE.md` to find where things live.
 
 ## Working together
 
-- The owner is also using this project to learn Python, DDD, Terraform and ML, and writes the
-  code in `app/`, `tests/` and `infrastructure/`. Plan, hint and review; write code there only
-  when asked, or when a project says `**Builder:** claude`.
+- Building is shared. Before each task or project phase, ask who writes it, the owner or Claude,
+  and recommend one with a short reason: the owner for a new concept worth practising, Claude
+  for repetitive, urgent or fiddly work.
+- When Claude writes, work in small steps that are easy to review and explain the why. When the
+  owner writes, hint and review only. Either way it should help the owner learn Python, DDD,
+  Terraform and ML.
 - This repo is public. Details of unfixed security gaps go in `.caddis/backlog.private.md`
   (gitignored), never in committed files.

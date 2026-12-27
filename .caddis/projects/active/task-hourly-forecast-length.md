@@ -2,7 +2,6 @@
 
 **Status:** Pending
 **Type:** Task
-**Builder:** owner
 
 ## Goal
 `/api/v1/weather/hourly` requests the number of days the caller asked for, not always 3.

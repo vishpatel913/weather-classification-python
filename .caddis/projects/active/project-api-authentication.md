@@ -2,7 +2,6 @@
 
 **Status:** Pending
 **Type:** Project
-**Builder:** owner
 **Phases:** 3
 **Depends on:** project-aws-access-automation.md
 **Intent:** None

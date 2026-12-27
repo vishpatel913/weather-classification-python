@@ -2,7 +2,6 @@
 
 **Status:** Pending
 **Type:** Task
-**Builder:** owner
 
 ## Goal
 Pull requests report known-vulnerable packages, risky Terraform and committed secrets.

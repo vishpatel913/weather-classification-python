@@ -2,7 +2,6 @@
 
 **Status:** Pending
 **Type:** Project
-**Builder:** owner
 **Phases:** 4
 **Depends on:** None
 **Intent:** None
