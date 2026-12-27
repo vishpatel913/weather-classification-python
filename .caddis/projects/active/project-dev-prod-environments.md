@@ -23,7 +23,7 @@ previous version can be restored without rebuilding.
 ## Context
 - One environment exists, `dev`, and a push to `main` updates it with the `latest` image tag
 - `/dev` is hard-coded in `app/main.py` (`root_path` and Mangum's base path)
-- The image policy in `infrastructure/main.tf` keeps 3 images, which limits rollback
+- The image policy in `infrastructure/modules/registry/main.tf` keeps 3 images, which limits rollback
 
 ## Risk
 Medium: Terraform and the deploy path. Mitigation: make dev repeatable before adding prod.
