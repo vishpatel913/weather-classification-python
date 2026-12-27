@@ -12,7 +12,6 @@ Security details stay out of this file because the repo is public. They go in
 
 ## Bugs
 
-- [ ] **PY** `/hourly` ignores `forecast_length` and always asks for 3 days: in `get_hourly_weather`, `DEFAULT_PARAMS` is spread after it. Start with a failing test.
 - [ ] **PY** `forecast_length` of 0, -5 or 17 returns 500 instead of 422: the `Query` limits in `weather_router.py` are longitude's (-180 to 180).
 - [ ] **PY** The cache never helps between requests: each request creates a new `WeatherService`, so a new cache.
 - [ ] **PY** Every upstream failure becomes a 500. Map the existing exception types to 502 and 504.
