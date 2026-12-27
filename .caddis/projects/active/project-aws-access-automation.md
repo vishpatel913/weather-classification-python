@@ -7,7 +7,7 @@
 **Intent:** None
 
 ## Pick up here
-1. Answer the two questions under Open Questions.
+1. The owner reads this plan, and answers the one question left under Open Questions.
 2. Run `/caddis:review project-aws-access-automation`. The first review found 9 blocking problems, and
    this version is the rewrite that answers them, so it needs a second look.
 3. Do the owner checks at the start of Phase 1, then `/caddis:execute` Phase 1.
@@ -168,9 +168,6 @@ tag changes and `infrastructure-access/` shows none.
 3. `git grep` finds no account IDs, keys or role ARNs in the change
 
 ## Open Questions
-- **Should GitHub also be able to apply changes to these roles?** Recommended, and assumed above: no.
-  That needs a fourth, powerful role with a permissions boundary, its own protected environment and
-  workflow. These roles should rarely change, so it adds more risk than it saves.
 - **Is the `infrastructure` environment set to require the owner's review and allow only `main`?** On
   2026-12-27 a deploy from a branch was refused, which suggests the branch rule works. The reviewer
   still needs confirming.
@@ -182,3 +179,6 @@ tag changes and `infrastructure-access/` shows none.
 - 2026-12-27: Cognito permissions are included now, because sign-in is already live.
 - 2026-12-27: plans on `main` move to the deploy workflow only, because `infrastructure-plan.yml` can
   use just one role. Opening a pull request replaces manual plans from a branch.
+- 2026-12-27: GitHub can't change these roles (owner). That needs a fourth, powerful role with a
+  permissions boundary, its own protected environment and workflow, which adds more risk than it
+  saves while the roles rarely change. Look at it again if changing them by hand becomes a chore.
