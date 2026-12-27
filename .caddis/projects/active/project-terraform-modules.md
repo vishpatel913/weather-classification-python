@@ -44,7 +44,7 @@ delete and recreate that resource. Mitigation: never merge or apply Phase 1 unle
 
 ## Phases
 
-### Phase 1 - Restructure only
+### Phase 1 - Restructure only - DONE (2026-12-27)
 **Built by:** Claude (owner, 2026-12-27)
 **Gate:** `terraform fmt -check -recursive` and `terraform validate` pass, and the plan on the
 pull request shows 16 moved, 1 to add (the health route), 0 to destroy. After applying, a second plan shows no
@@ -75,6 +75,7 @@ changes.
   reads them. Most of Phase 1 of `project-api-authentication` is therefore done here.
 - 2026-12-27, Phase 1: rehearsed again from that half-applied state. 16 moved, 1 to add,
   0 to destroy.
-- Never apply from `main` until this is merged: it would delete Cognito.
-- Phase 1 is not DONE until the real plan, the apply and the health check pass. Apply from `main`
-  after merging. Once applied, never apply an older commit: it would recreate everything.
+- 2026-12-27, Phase 1: applied from the branch, then merged. The owner reported that the plan
+  (1 to add, 0 to change, 0 to destroy), the apply, the API and sign-in tests and the checks after
+  merging all passed.
+- Never apply a commit from before this merge: the old layout would recreate live resources.
