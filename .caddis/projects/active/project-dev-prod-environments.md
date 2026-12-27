@@ -3,7 +3,7 @@
 **Status:** Pending
 **Type:** Project
 **Phases:** 3
-**Depends on:** project-aws-access-automation.md
+**Depends on:** project-aws-access-automation.md, project-terraform-modules.md
 **Intent:** None
 
 ## Goal
@@ -30,7 +30,7 @@ Medium: Terraform and the deploy path. Mitigation: make dev repeatable before ad
 
 ## Changes
 - `app/config.py`, `app/main.py` - the stage comes from settings
-- `infrastructure/` - per-environment names, state and CORS origins; Lambda timeout under 30s
+- `infrastructure/` - per-environment names, state and CORS origins
 - `.github/workflows/build-and-deploy.yml` - tag by commit, deploy dev, approve, deploy prod
 
 ## Phases
