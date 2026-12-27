@@ -1,3 +1,10 @@
+# macOS
+.DS_Store
+
+# Caddis: private notes, and a script the plugin reinstalls
+.caddis/backlog.private.md
+.caddis/bin/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

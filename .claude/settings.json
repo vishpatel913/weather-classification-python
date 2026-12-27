@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "caddis": {
+      "source": {
+        "source": "github",
+        "repo": "adivmaimon/caddis"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "caddis@caddis": true
+  }
+}
