@@ -10,10 +10,20 @@ Seeded 2026-12-27 from the code on `main`, the uncommitted files, `TODO.md` and 
 Security details stay out of this file because the repo is public. They go in
 `.caddis/backlog.private.md`, which is gitignored.
 
+## Phase 1: planned, in this order
+
+Files are in `.caddis/projects/active/`.
+
+1. `task-hourly-forecast-length` - small bug, to learn the workflow
+2. `project-weather-domain-split` - the first real project (**DDD**)
+3. `task-ci-security-checks` (**INF**)
+4. `project-aws-access-automation` (**INF**)
+5. `project-api-authentication` (**INF**), after 4
+6. `project-dev-prod-environments` (**INF**), after 4
+
 ## Bugs
 
 - [ ] **PY** `forecast_length` of 0, -5 or 17 returns 500 instead of 422: the `Query` limits in `weather_router.py` are longitude's (-180 to 180).
-- [ ] **PY** The cache never helps between requests: each request creates a new `WeatherService`, so a new cache.
 - [ ] **PY** Every upstream failure becomes a 500. Map the existing exception types to 502 and 504.
 - [ ] **PY** `normalise_float` clamps instead of normalising: 15 in 0-30 gives 15, not 0.5.
 - [ ] **PY** `docker-compose` looks broken (read, not run): `Dockerfile.local` starts `main:app` but the code is at `app.main`, and the health check needs `curl`, which slim images lack.
@@ -30,10 +40,7 @@ Security details stay out of this file because the repo is public. They go in
 ## Domain-driven design
 
 - [ ] **DDD** Write the ubiquitous language: forecast, feel, comfort, time window, clothing category. One page, before more code.
-- [ ] **DDD** Finish the split already started: one weather domain model, one Open-Meteo adapter, delete the duplicates. Rename `open_mateo_api` to `open_meteo`.
-- [ ] **DDD** Point dependencies inwards: `app/domain` imports `app/schemas` today. It should know nothing about the API or Open-Meteo.
 - [ ] **DDD** Make temperature, wind speed and similar value objects with units and valid ranges.
-- [ ] **DDD** Define a forecast-provider port (`Protocol`) so services can be tested with a fake.
 
 ## Feel and clothing
 
@@ -46,30 +53,21 @@ Security details stay out of this file because the repo is public. They go in
 ## Data and machine learning
 
 - [ ] **ML** Explore `databse-backups.csv`: 50 weather readings labelled with clothing. 23 tshirt, 21 jacket, 4 jumper, 1 hoodie, 1 coat, so too few for most classes. Check units against Open-Meteo's before mixing them.
-- [ ] **ML** Decide where data lives and how it is versioned. Rename the file.
+- [ ] **ML** Choose the new database for labelled readings and feedback. `databse-backups.csv` stays as it is, as a reference for that move.
 - [ ] **ML** Build an evaluation harness: score the rule-based baseline on held-out data.
 - [ ] **ML** First model (logistic regression or a small tree) against the baseline, once there is enough data.
 - [ ] **ML** Personalise from feedback: start with a simple per-user offset.
 
 ## Infrastructure
 
-- [ ] **INF** Review the CI role's AWS permissions. (private notes)
-- [ ] **INF** Finish API authentication, starting from the `add-api-gateway-authorizer` branch. (private notes)
-- [ ] **INF** Bring `oidc-terraform/` into the repo with remote state. (private notes)
-- [ ] **INF** Commit `.terraform.lock.hcl` files; `.gitignore` hides them today.
-- [ ] **INF** Lower the Lambda timeout from 900 seconds: API Gateway gives up after 30.
-- [ ] **INF** Deploy images by commit SHA, not `latest`, so a rollback is possible.
-- [ ] **INF** Add an approval step to the Terraform workflow.
-- [ ] **INF** Set CORS origins per environment.
-- [ ] **INF** Add security checks to CI: dependency audit, Terraform scan. (`TODO.md`)
-- [ ] **INF** Separate dev and prod. (`TODO.md`)
+- [ ] **INF** Add an approval step before Terraform applies `infrastructure/`.
 
-## React Native app
+## Later: React Native app
 
-- [ ] **APP** Revise or restart? The old app is React Native 0.62, last touched in November 2020. Suggest a restart, borrowing the design. (`TODO.md`)
+- [ ] **APP** Revise the old app or start again. Not until Phase 1 is done.
 
 ## Decide
 
+- [ ] Finish the branch clean-up: on GitHub, `refactor/split-workflows-actions`, `infra/adding-api-key-clean-up` and the empty `claude-audit`. Keep `setup/infrastructure-oidc` until `project-aws-access-automation` is done.
 - [ ] Fold in the `claude-audit` findings. The branch on GitHub is identical to `main`, so they need pushing or finding first.
 - [ ] Invariants. Candidates: the domain imports nothing from the API or adapters; tests never call the real Open-Meteo; every quantity carries a unit.
-- [ ] Finish the branch clean-up: `setup/infrastructure-oidc` (local only, older copy of `oidc-terraform/`), and on GitHub `refactor/split-workflows-actions`, `infra/adding-api-key-clean-up` and the empty `claude-audit`.
