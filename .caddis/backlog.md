@@ -60,7 +60,6 @@ Any time: `task-hourly-forecast-length` (**PY**)
 
 ## Infrastructure
 
-- [ ] **INF** Add an approval step before Terraform applies `infrastructure/`. Do this next.
 
 ## Later: React Native app
 
