@@ -97,8 +97,8 @@ changes.
 - Lambda timeout 25 seconds, Open-Meteo timeout 10 seconds, at most 10 Lambda copies at once.
 - The Terraform scan fails on new findings. The 12 accepted ones have reasons beside the resource.
 
-**Checks still to come:** the owner closed this just before merging Phase 2. At that point the local
-checks had passed, and the Phase 2 pull request plan, apply and live checks had not been reported.
+**Live checks:** the owner closed this just before merging Phase 2, then reported on 2026-12-27 that
+all the checks after merging passed.
 
 **Done when, not fully met:** nothing live was recreated by the split, but an apply from `main`
 deleted the unused JWT secrets and the health route. The route was created again.
