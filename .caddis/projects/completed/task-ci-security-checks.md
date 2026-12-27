@@ -1,6 +1,6 @@
 # Add security checks to CI
 
-**Status:** In progress
+**Status:** Complete
 **Type:** Task
 
 ## Goal
@@ -24,3 +24,8 @@ request. Logs on a public repo are public too, so run each tool locally first.
 
 ## Summary
 - Known security problems are caught before they are merged.
+
+## Outcome
+Merged 2026-12-27. The package check failed on its first run and passed once `fastapi` and
+`python-dotenv` were upgraded. The same PR fixed Lambda deploys, which Docker 29 on
+`ubuntu-latest` had broken: images now build with `--provenance=false`.
