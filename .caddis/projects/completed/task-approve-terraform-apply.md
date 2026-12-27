@@ -1,6 +1,6 @@
 # Ask for approval before Terraform applies
 
-**Status:** In progress
+**Status:** Complete
 **Type:** Task
 **Built by:** Claude, reviewed by the owner (owner, 2026-12-27)
 
@@ -31,3 +31,9 @@ and https://developer.hashicorp.com/terraform/tutorials/automation/automate-terr
 
 ## Summary
 - Nobody can change the live infrastructure without seeing the plan and approving it.
+
+## Outcome
+Built 2026-12-27. Saving, fetching and applying a plan worked against a local fake AWS, and Terraform
+refused to apply the same plan twice. The owner reported that the test run from the branch passed:
+the plan completed and the apply was refused. The approve and reject runs need `main`, so they are
+tick boxes on the pull request.
