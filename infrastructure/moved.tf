@@ -1,6 +1,5 @@
-# Tells Terraform that these resources moved into modules, so it keeps the live ones.
-# Without a block, Terraform would delete that resource and create it again.
-# Safe to delete once this has been applied.
+# Maps each resource's old address to its place in a module, so Terraform keeps the live
+# resource instead of deleting it and creating a new one.
 
 moved {
   from = aws_ecr_repository.api

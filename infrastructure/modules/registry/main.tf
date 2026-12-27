@@ -11,6 +11,8 @@ terraform {
 
 # ECR Repository
 resource "aws_ecr_repository" "api" {
+  # checkov:skip=CKV_AWS_51:Each deploy overwrites the latest tag, which immutable tags would block
+  # checkov:skip=CKV_AWS_136:Encrypted by AWS already, and changing this recreates the repository
   name                 = var.app_name
   image_tag_mutability = "MUTABLE"
 

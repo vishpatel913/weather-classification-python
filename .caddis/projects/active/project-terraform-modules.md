@@ -51,6 +51,10 @@ pull request shows 16 moved, 1 to add (the health route), 0 to destroy. After ap
 changes and `/dev/api/health` returns 200.
 
 ### Phase 2 - Fix what the scan found
+**Built by:** shared (owner, 2026-12-27). The owner sets the Lambda timeout and decides which
+findings to skip; Claude writes the fixes and skip comments, and removes `--soft-fail`.
+Also lowers `weather_api_timeout` in `app/config.py`, so the app can return its own error before
+the Lambda is stopped, and caps the Lambda at 10 concurrent executions.
 A separate pull request, because this one does change live settings. Go through the Checkov
 findings (notes in `.caddis/backlog.private.md`), fix or skip each with a reason, lower the
 Lambda timeout from 900 seconds to under API Gateway's 30, and remove `--soft-fail` from
@@ -79,3 +83,7 @@ changes.
   (1 to add, 0 to change, 0 to destroy), the apply, the API and sign-in tests and the checks after
   merging all passed.
 - Never apply a commit from before this merge: the old layout would recreate live resources.
+- 2026-12-27, Phase 2: the owner agreed to skip 12 of the 13 findings, each with its reason beside the
+  resource. The other, a concurrency limit, is set to 10 on this function only.
+- 2026-12-27, Phase 2: owner added the app's Open-Meteo timeout to this phase, and chose 10 seconds
+  for the app and 25 for the Lambda. Claude made both edits at the owner's request.
