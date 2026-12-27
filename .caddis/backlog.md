@@ -31,7 +31,7 @@ Files are in `.caddis/projects/active/`.
 ## Python foundations
 
 - [ ] **PY** Get mypy from 118 errors to 0, then make it a CI check. Good early project: optional values, `TypedDict`, generics.
-- [ ] **PY** Make lint a real CI check: committed code scores 10/10 but `continue-on-error` is still on. Add black and isort. Decide whether `.caddis/bin/map.py` (a copied tool) should be linted.
+- [ ] **PY** Make lint a real CI check: committed code scores 10/10 but `continue-on-error` is still on. Add black and isort.
 - [ ] **PY** Tidy packaging: `pyproject.toml` has unused Poetry and pylint sections; choose one tool and one source of versions.
 - [ ] **PY** Fix the README install command (missing `-r`) and document tests and checks.
 - [ ] **PY** Remove dead code: `app/lambda.py`, `app/models/`.
@@ -68,6 +68,4 @@ Files are in `.caddis/projects/active/`.
 
 ## Decide
 
-- [ ] Finish the branch clean-up: on GitHub, `refactor/split-workflows-actions`, `infra/adding-api-key-clean-up` and the empty `claude-audit`. Keep `setup/infrastructure-oidc` until `project-aws-access-automation` is done.
 - [ ] Fold in the `claude-audit` findings. The branch on GitHub is identical to `main`, so they need pushing or finding first.
-- [ ] Invariants. Candidates: the domain imports nothing from the API or adapters; tests never call the real Open-Meteo; every quantity carries a unit.

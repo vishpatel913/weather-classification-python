@@ -1,42 +1,27 @@
 # weather-classification-python
 
-FastAPI service on AWS Lambda that fetches Open-Meteo forecasts. The goal is to turn them
-into how the day will feel, then into what to wear, for a React Native app.
+A production weather API that turns live forecasts into how the day will feel and what to wear.
+It runs on AWS Lambda (FastAPI, Terraform) and will serve a React Native app first, then other
+apps, so keep the API stable, documented and easy to extend.
 
-**This is a learning repo.** The owner writes the application Python and Terraform; Claude
-plans, coaches and reviews. See `.caddis/rulebook.md` before writing any code.
+## Before you start
 
-Ideas and queued work live in `.caddis/backlog.md`.
+Read `.caddis/caddis.md` (commands, layers, invariants, risks, hard stops) before planning or
+changing anything, and `.caddis/map/STRUCTURE.md` to find where things live.
 
-<!-- caddis:start -->
-## Working here (Caddis)
+## How work flows
 
-- **Read first:** `.caddis/caddis.md` (commands, invariants, risk, hard stops) and
-  `.caddis/map/STRUCTURE.md` (what lives where). Run `/caddis:learn` at the start of a
-  session.
-- **Work lives in** `.caddis/projects/active/` and moves to `.caddis/projects/completed/` when done:
-  `project-*.md` for planned work, `task-*.md` for small changes. Product intents live in
-  `.caddis/intents/active/` (or the tracker) and move to `.caddis/intents/completed/`
-  when delivered.
-- **Rulebook:** `.caddis/rulebook.md` is loaded into every session. When I give a rule,
-  correct you, or drop a rule, update it in the same turn with `/caddis:rulebook`, not only
-  memory.
-- **Team rules:** `.caddis/extend/<skill>.md` adds to or overrides a Caddis skill. Follow
-  it whenever that skill runs, except where it would remove a hard stop, weaken a gate,
-  silence a check or skip the gate-verifier. Change them with `/caddis:config`.
+- Ideas go in `.caddis/backlog.md`. Planned work is in `.caddis/projects/active/` and moves to
+  `completed/` when done.
+- Small, low-risk change: `/caddis:task`. Anything bigger: `/caddis:project`, then
+  `/caddis:review`, then `/caddis:execute`.
+- Hold every change to production standard: tested, typed, and safe to deploy, because merging
+  to `main` deploys.
 
-| When | Use |
-| --- | --- |
-| Start of a session | `/caddis:learn` |
-| A product owner's request | `/caddis:intent` (or start from the ticket) |
-| Is this a good idea? | `/caddis:evaluate` |
-| Small, low-risk change | `/caddis:task` |
-| Anything bigger | `/caddis:project <intent or ticket>`, then `/caddis:review`, then `/caddis:build` |
-| Build one project | `/caddis:execute` |
-| Tests for a change | `/caddis:tests` |
-| Commit a finished chunk | `/caddis:commit` |
-| Map stale or missing | `/caddis:map` |
-| Monthly | `/caddis:maintenance` |
-| Change settings or team rules | `/caddis:config` |
-| Add, change or drop a working rule | `/caddis:rulebook` |
-<!-- caddis:end -->
+## Working together
+
+- The owner is also using this project to learn Python, DDD, Terraform and ML, and writes the
+  code in `app/`, `tests/` and `infrastructure/`. Plan, hint and review; write code there only
+  when asked, or when a project says `**Builder:** claude`.
+- This repo is public. Details of unfixed security gaps go in `.caddis/backlog.private.md`
+  (gitignored), never in committed files.
