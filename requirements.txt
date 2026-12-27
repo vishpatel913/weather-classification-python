@@ -1,9 +1,9 @@
-fastapi==0.115.6
+fastapi==0.169.0
 uvicorn[standard]==0.32.1
 pydantic==2.11.7
 pydantic-settings==2.10.1
 httpx==0.28.1
-python-dotenv==1.0.1
+python-dotenv==1.2.5
 structlog==24.4.0
 mangum==0.18.0
 numpy==2.2.1
