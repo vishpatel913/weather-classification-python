@@ -72,4 +72,4 @@ Security details stay out of this file because the repo is public. They go in
 
 - [ ] Fold in the `claude-audit` findings. The branch on GitHub is identical to `main`, so they need pushing or finding first.
 - [ ] Invariants. Candidates: the domain imports nothing from the API or adapters; tests never call the real Open-Meteo; every quantity carries a unit.
-- [ ] Delete old branches: `ls`, `refactor/split-workflows-actions`, `infra/adding-api-key-clean-up`, `setup/infrastructure-oidc`. Check for unmerged work first.
+- [ ] Finish the branch clean-up: `setup/infrastructure-oidc` (local only, older copy of `oidc-terraform/`), and on GitHub `refactor/split-workflows-actions`, `infra/adding-api-key-clean-up` and the empty `claude-audit`.
