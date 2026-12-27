@@ -16,7 +16,7 @@
 | `app/adapters` | New Open-Meteo client, started, not wired in | `open_mateo_api/service.py` |
 | `app/utils` | Joins metric values with their units | `metric_transformers.py` |
 | `tests` | Unit and integration tests | `conftest.py`, `mocks/` |
-| `infrastructure` | Terraform for ECR, Lambda, API Gateway, logs | `main.tf`, `modules/` |
+| `infrastructure` | Terraform for ECR, Lambda, API Gateway, Cognito, logs | `main.tf`, `modules/` |
 | `oidc-terraform` | Terraform for the GitHub Actions role | `main.tf` |
 | `.github` | Checks, image deploy, Terraform plan and apply | `workflows/` |
 

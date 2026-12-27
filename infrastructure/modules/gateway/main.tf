@@ -54,6 +54,7 @@ resource "aws_apigatewayv2_route" "app_root" {
 
 # Health check, open so that monitoring does not need a token
 resource "aws_apigatewayv2_route" "health" {
+  # checkov:skip=CKV_AWS_309:Open on purpose, and returns no private data
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "GET /api/health"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
@@ -97,6 +98,8 @@ resource "aws_apigatewayv2_stage" "api" {
 
 # CloudWatch Log Group for API Gateway
 resource "aws_cloudwatch_log_group" "api_gateway_logs" {
+  # checkov:skip=CKV_AWS_338:Seven days covers recent debugging and keeps storage costs low
+  # checkov:skip=CKV_AWS_158:Encrypted by AWS already, and our own key adds cost
   name              = "/aws/apigateway/${var.app_name}"
   retention_in_days = 7
 }
