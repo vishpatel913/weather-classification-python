@@ -13,12 +13,21 @@ terraform {
 resource "aws_cognito_user_pool" "main" {
   name = "${var.app_name}-users"
 
+  # Refuses to delete the pool, because that would delete every account
+  deletion_protection = "ACTIVE"
+
+  # Invite only: nobody can sign themselves up. Set to false to open sign-up
+  admin_create_user_config {
+    allow_admin_create_user_only = true
+  }
+
   # Users sign in with their email address
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
+  # Length only. Rules about symbols and capitals push people towards predictable passwords
   password_policy {
-    minimum_length    = 8
+    minimum_length    = 12
     require_lowercase = false
     require_numbers   = false
     require_symbols   = false

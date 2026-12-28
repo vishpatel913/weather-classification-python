@@ -14,7 +14,7 @@ Security details stay out of this file because the repo is public. They go in
 
 Files are in `.caddis/projects/active/`.
 
-1. `project-api-authentication` (**INF**). Update its plan first: most of its Phase 1 is done
+1. `project-api-authentication` (**INF**, **PY**) - Phase 1 of 3 done
 2. `project-dev-prod-environments` (**INF**)
 3. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
 
