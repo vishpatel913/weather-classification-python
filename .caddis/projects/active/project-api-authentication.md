@@ -1,6 +1,6 @@
 # Sign-in for the API
 
-**Status:** Phase 2 written, not deployed yet
+**Status:** Phases 1 and 2 done. Phase 3 is next
 **Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
@@ -28,8 +28,8 @@ sent it, only invited people can have an account, and the health check stays ope
 - Sign-in is live. `infrastructure/modules/auth/` has the Cognito pool and client, and
   `infrastructure/modules/gateway/` has the JWT authorizer. Every route needs a token except
   `GET /api/health`.
-- Checked on 2026-12-28 against `dev`: health gives 200, and no token or a made-up one gives 401. The pool
-  has no accounts, so new account rules affect nobody.
+- Checked on 2026-12-28 against `dev`: health gives 200, and no token or a made-up one gives 401. Only
+  invited people can have an account.
 - The app doesn't know who is calling. Nothing in `app/` reads the token or its claims.
 - API Gateway passes the verified claims in the Lambda event, at `requestContext.authorizer.claims`. That
   is payload format 1.0, which the live integration uses. Most examples online show format 2.0, which has
@@ -69,7 +69,7 @@ change.
 ### Phase 1 - Sign-in at the gateway - DONE (2026-12-27)
 Built in `project-terraform-modules`: the user pool, client, authorizer and open health route.
 
-### Phase 2 - Account rules
+### Phase 2 - Account rules - DONE (2026-12-28)
 Suggested: Claude writes it, because it is a few lines of Terraform.
 1. Only an admin can create accounts, until the app is ready for other people.
 2. Passwords have at least 12 characters, with no rules about symbols or capitals. Length helps more, and
