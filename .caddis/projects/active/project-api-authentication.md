@@ -1,55 +1,122 @@
 # Sign-in for the API
 
-**Status:** Pending
+**Status:** Phase 1 done. Phase 2 is next, after a review
 **Type:** Project
 **Phases:** 3
-**Depends on:** project-aws-access-automation.md
+**Depends on:** None
 **Intent:** None
 
 ## Goal
-Only signed-in users can call the weather API, and each request says who the user is.
+Only people we allow can sign in, and the API knows which user each request comes from.
 
 ## Summary
 - Users sign in before getting forecasts, which later makes personal advice possible.
+- The owner decides who can have an account while the app is in development.
 
-**Done when:** a request without a valid token is refused, one with a token works, and the
-health check stays open.
+**Done when:** a request without a valid token is refused, one with a token works and the API knows who
+sent it, only invited people can have an account, and the health check stays open.
 
 ## Learning
-- **Practised:** JWTs, Cognito user pools, API Gateway authorizers, FastAPI dependencies
+- **Practised:** JWT claims, Cognito user pools, FastAPI dependencies, testing with dependency overrides
 - **Docs:** https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html
-- **Answer before starting:** what does an API key tell you that a JWT doesn't, and the reverse?
+  and https://fastapi.tiangolo.com/tutorial/dependencies/
+- **Answer before starting Phase 3:** API Gateway has already checked the token. What could go wrong if
+  the app read the `Authorization` header itself without checking it again?
 
 ## Context
-The `add-api-gateway-authorizer` branch has a Cognito pool and a JWT authorizer in Terraform.
-It is unfinished, and its last commit is only local. Notes: `.caddis/backlog.private.md`.
+- Sign-in is live. `infrastructure/modules/auth/` has the Cognito pool and client, and
+  `infrastructure/modules/gateway/` has the JWT authorizer. Every route needs a token except
+  `GET /api/health`.
+- Checked on 2026-12-28 against `dev`: health gives 200, and no token or a made-up one gives 401. The pool
+  has no accounts, so new account rules affect nobody.
+- The app doesn't know who is calling. Nothing in `app/` reads the token or its claims.
+- API Gateway passes the verified claims in the Lambda event, at
+  `requestContext.authorizer.jwt.claims`. Mangum puts that event in `request.scope["aws.event"]`. The
+  `sub` claim is the user's ID, and both ID and access tokens have it.
+- Locally there is no gateway and no event.
+- `add-api-gateway-authorizer` has nothing left to bring over. Notes: `.caddis/backlog.private.md`.
 
 ## Risk
-High: authentication. Mitigation: `dev` only, and refusal cases are tested first.
+High: authentication, and any Terraform change. Mitigation: `dev` only, refusals are tested first, and the
+user pool is only updated, never replaced.
+
+**Reach:** the weather routes, their integration tests, and the `auth` module. The response shape doesn't
+change.
+
+## Design
+- **The gateway checks tokens and the app reads the result.** The app never decodes a token itself, so
+  there is one place that decides whether a token is valid.
+- **`get_current_user`** is a FastAPI dependency that returns a `CurrentUser` with an `id`, or gives 401. It
+  is set on the whole weather router, so a new weather route can't forget it. If the gateway were ever
+  misconfigured, the app would still refuse the request.
+- **Local development:** `LOCAL_USER_ID` in `.env` stands in for a signed-in user. It is only used when
+  there is no Lambda event, so it can't bypass sign-in once deployed, even if it is set there by mistake.
+- **Privacy:** never log a token, a claim or an email.
 
 ## Changes
-- `infrastructure/main.tf`, `outputs.tf` - user pool, client, authorizer, open health route
-- `app/routers/` - a dependency that gives handlers the current user
+- `infrastructure/modules/auth/main.tf` - account rules and deletion protection
+- `app/config.py` - `local_user_id`, empty by default
+- `app/routers/dependencies.py` - new: `CurrentUser` and `get_current_user`
+- `app/routers/v1/weather_router.py` - the dependency on the router
+- `tests/conftest.py`, `tests/unit/routers/test_dependencies.py`, `tests/integration/` - a signed-in user
+  for the existing tests, and the refusals
+- `README.md` - running locally, and calling the deployed API with a test account
 
 ## Phases
 
-### Phase 1 - Salvage the branch
-Bring over only what the JWT route needs, onto a fresh branch.
-**Gate:** `terraform validate` passes and the plan adds only Cognito and authorizer resources.
+### Phase 1 - Sign-in at the gateway - DONE (2026-12-27)
+Built in `project-terraform-modules`: the user pool, client, authorizer and open health route.
 
-### Phase 2 - Protect the routes
-**Gate:** against `dev`, no token and an expired token give 401, a valid token gives 200, and
-health gives 200 without one.
+### Phase 2 - Account rules
+Suggested: Claude writes it, because it is a few lines of Terraform.
+1. Only an admin can create accounts, until the app is ready for other people.
+2. Passwords have at least 12 characters, with no rules about symbols or capitals. Length helps more, and
+   those rules push people towards predictable passwords.
+3. Turn on deletion protection for the user pool.
+4. Add the README steps for creating a test account and getting a token.
+
+**Gate:**
+- The plan is 0 to add, 1 to change, 0 to destroy, and the change is the user pool. Stop if it says
+  "must be replaced", because that deletes every account
+- After the approved deploy, signing up without an invite is refused, and a test account made by the owner
+  gets a forecast
+- A second plan shows no changes
+
+**Way back:** revert the change and deploy again. Accounts are kept.
 
 ### Phase 3 - Know the user
-Read the user ID from the verified claims API Gateway passes on.
-**Gate:** unit tests cover a present and a missing user; local development has a documented way
-to run without Cognito.
+Suggested: the owner writes it, with Claude hinting and reviewing, because dependencies are worth
+practising and the later features build on them.
+1. Write the tests below first.
+2. Add the setting, `CurrentUser` and `get_current_user`, then put it on the weather router.
+3. Add the local setup to the README.
+
+**Gate:** the tests pass, lint and format pass, and there are no new type errors. With `LOCAL_USER_ID` set,
+the local server gives a forecast. Without it, the server gives 401.
+
+## Tests
+- An event with a `sub` claim gives that user
+- An event without claims, or with an empty `sub`, gives 401
+- An event without claims gives 401 even when `LOCAL_USER_ID` is set
+- No event gives the local user when it is set, and 401 when it isn't
+- Each weather route gives 401 without a user, and health gives 200
 
 ## Verification
-1. The Phase 2 requests, repeated after a fresh deploy
-2. `git grep` finds no keys, tokens or passwords in the change
+Against `dev`, after the last deploy:
+1. No token, a made-up token and an expired token each give 401. Access tokens last 60 minutes
+2. A valid token gives 200, and health gives 200 without one
+3. `git grep` finds no keys, tokens or passwords in the change
+
+## Out of Scope
+- Calls from a web page. A browser's CORS check is refused at the gateway today, which doesn't affect a
+  mobile app. Fix it when there is a web app, along with the allowed origins
+- Sign-up and sign-in screens, which belong to the app
+- Storing anything about users
 
 ## Open Questions
-- Cognito or a plain API key? Default: Cognito. Personal advice needs to know the user, and a
-  key inside a mobile app can be extracted.
+- **Who can create an account?** Default: only people the owner invites, because there is no app to sign up
+  from yet and it keeps use and cost under control. Opening it later is a one-line change.
+
+## Decisions
+- 2026-12-27: Cognito instead of an API key. Personal advice needs to know the user, and a key inside a
+  mobile app can be extracted.
