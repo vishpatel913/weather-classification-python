@@ -11,6 +11,7 @@ def fixture_test_client():
     return TestClient(app)
 
 
+@pytest.mark.usefixtures("signed_in_user")
 class TestCurrentWeatherEndpoint:
     """Test cases for the current weather endpoint"""
 

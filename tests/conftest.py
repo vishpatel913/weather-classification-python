@@ -36,6 +36,20 @@ def fixture_reset_weather_api_mock(weather_api_mock):
     weather_api_mock["forecast"].reset()
 
 
+# USERS
+@pytest.fixture(autouse=True)
+def fixture_signed_out(monkeypatch):
+    """Starts every test signed out, whatever the developer's .env says"""
+    monkeypatch.setattr(settings, "local_user_id", "")
+
+
+@pytest.fixture
+def signed_in_user(monkeypatch, fixture_signed_out):
+    """Signs in a user for tests that need one"""
+    # pylint: disable=redefined-outer-name, unused-argument
+    monkeypatch.setattr(settings, "local_user_id", "test-user")
+
+
 # MOCK DATA
 @pytest.fixture
 def sample_coordinates():

@@ -1,6 +1,6 @@
 # Sign-in for the API
 
-**Status:** Phases 1 and 2 done. Phase 3 is next
+**Status:** Complete
 **Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
@@ -30,7 +30,7 @@ sent it, only invited people can have an account, and the health check stays ope
   `GET /api/health`.
 - Checked on 2026-12-28 against `dev`: health gives 200, and no token or a made-up one gives 401. Only
   invited people can have an account.
-- The app doesn't know who is calling. Nothing in `app/` reads the token or its claims.
+- Before Phase 3, the app didn't know who was calling.
 - API Gateway passes the verified claims in the Lambda event, at `requestContext.authorizer.claims`. That
   is payload format 1.0, which the live integration uses. Most examples online show format 2.0, which has
   an extra `jwt` level. Mangum puts that event in `request.scope["aws.event"]`. The
@@ -87,7 +87,7 @@ Suggested: Claude writes it, because it is a few lines of Terraform.
 
 **Way back:** revert the change and deploy again. Accounts are kept.
 
-### Phase 3 - Know the user
+### Phase 3 - Know the user - DONE (2026-12-28)
 Suggested: the owner writes it, with Claude hinting and reviewing, because dependencies are worth
 practising and the later features build on them.
 1. Write the tests below first.
@@ -128,3 +128,25 @@ Against `dev`, after the last deploy:
 - 2026-12-28: accounts are invite-only for now (owner). There is no app to sign up from yet, and it keeps
   use and cost under control. Opening it later is a one-line change.
 - 2026-12-28: Claude writes Phase 2 (owner).
+- 2026-12-28: Claude writes Phase 3 and the owner reviews (owner).
+
+## What Was Built
+- Sign-in at the gateway with Cognito, with a health check that stays open.
+- Invite-only accounts, passwords of at least 12 characters, and a user pool that can't be deleted by
+  mistake.
+- `get_current_user`, set on the whole weather router. It returns the user API Gateway verified, or 401.
+- `LOCAL_USER_ID`, which stands in for a user on a local server and is ignored once deployed.
+- README steps for running locally and for calling the deployed API.
+- **Left for after the merge**, as tick boxes on the pull request: a valid token gives 200 and an expired
+  one 401 from `dev`. Only the live API proves that the claims are where the app looks.
+
+## Key Files
+- `app/routers/dependencies.py` - who the user is
+- `infrastructure/modules/auth/main.tf` - who can have an account
+- `tests/integration/test_sign_in.py` - a gateway event through the Lambda entry point
+
+## Lessons Learned
+- API Gateway has two event formats, and they put the claims in different places. Changing
+  `payload_format_version` breaks sign-in unless `dependencies.py` changes with it.
+- A handler that needs the user takes `user: Annotated[CurrentUser, Depends(get_current_user)]`. FastAPI
+  runs the dependency once per request, even though the router uses it too.
