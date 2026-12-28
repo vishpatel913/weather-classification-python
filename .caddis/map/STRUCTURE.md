@@ -17,7 +17,7 @@
 | `app/utils` | Joins metric values with their units | `metric_transformers.py` |
 | `tests` | Unit and integration tests | `conftest.py`, `mocks/` |
 | `infrastructure` | Terraform for ECR, Lambda, API Gateway, Cognito, logs | `main.tf`, `modules/` |
-| `oidc-terraform` | Terraform for the GitHub Actions role | `main.tf` |
+| `infrastructure-access` | Terraform for the GitHub Actions roles, applied by hand | `roles.tf`, `policies.tf` |
 | `.github` | Checks, image deploy, Terraform plan and apply | `workflows/` |
 
 ## Entry points
