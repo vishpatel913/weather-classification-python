@@ -1,19 +1,18 @@
 # Narrow the AWS roles and bring them into git
 
-**Status:** Paused before Phase 1. Nothing is built and nothing in AWS has changed (2026-12-27)
+**Status:** Phase 1 done. Phase 2 is next
+**Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
 **Depends on:** None
 **Intent:** None
 
 ## Pick up here
-1. The owner reads this plan, and answers the one question left under Open Questions.
-2. Run `/caddis:review project-aws-access-automation`. The first review found 9 blocking problems, and
-   this version is the rewrite that answers them, so it needs a second look.
-3. Do the owner checks at the start of Phase 1, then `/caddis:execute` Phase 1.
+The plan has had its second review. Start at the first phase that isn't marked DONE. Each phase begins
+with what the owner runs.
 
-Keep `oidc-terraform/` until Phase 3 is finished: it holds the only copy of that stack's state. It is
-untracked, so it exists only on the laptop.
+The live state is now in S3. Keep `oidc-terraform/` until Phase 3 is finished anyway: it is the way back,
+and it exists only on the laptop.
 
 ## Goal
 GitHub Actions uses roles that can do only their own job, defined in reviewed code with shared state.
@@ -61,7 +60,11 @@ whole subject with `StringEquals`, never a wildcard.
 | --- | --- | --- |
 | pull request | `pull_request` | plans on pull requests |
 | main | `ref:refs/heads/main` | image deploys, and the plan before an approval |
-| infrastructure | `environment:infrastructure` | the approved apply |
+| infrastructure | `environment:infrastructure` or `environment:Infrastructure` | the approved apply |
+
+GitHub's settings call the environment `Infrastructure`, the workflow says `infrastructure`, and AWS
+compares subjects by exact case. Both spellings are the same environment to GitHub, so allowing both is
+safe and doesn't rely on which one the token carries.
 
 The environment subject says nothing about the branch, so the environment's own rules (a required
 reviewer, `main` only) are what protect the infrastructure role.
@@ -70,21 +73,27 @@ reviewer, `main` only) are what protect the infrastructure role.
 | Role | State bucket | Everything else |
 | --- | --- | --- |
 | pull request | list the bucket; read both state files | read the settings of everything both stacks manage |
-| main | the same, plus write and delete the infrastructure lock file, and write `plans/*` | the same reads, plus log in to ECR, push to this repository, and update this function's code |
-| infrastructure | read and write the infrastructure state and lock; read and delete `plans/*` | the same reads, plus change this app's resources |
+| main | the same, plus read, write and delete the infrastructure lock file, and write `plans/*` | the same reads, plus log in to ECR, push to this repository, and update this function's code |
+| infrastructure | list the bucket; read and write the infrastructure state; read, write and delete its lock file; read and delete `plans/*` | the same reads, plus change this app's resources |
 
 - **Reads for a plan:** ECR repository, lifecycle policy and tags; Lambda function, versions, policy,
   concurrency and code signing; IAM roles, policies, attachments and the OIDC provider; log groups
   and tags; API Gateway `GET`; Cognito pool, MFA settings and client.
 - **Actions that can't be limited to one resource (`*`):** `ecr:GetAuthorizationToken`,
   `logs:DescribeLogGroups`, and the log delivery actions that API Gateway access logs need.
+- **Changes the infrastructure role can make:** create, update, delete and tag, limited to this app's
+  ECR repository, Lambda function, log groups, Lambda role, API and user pool. API Gateway tags use a
+  separate `/tags/` resource, which has to be allowed too. Phase 2 lists every action in the code.
 - **API Gateway and Cognito** use generated IDs, so the infrastructure role is limited to the current
   API and user pool. Recreating either needs a role change first, which is a useful brake.
+  The access stack reads both IDs from the `infrastructure/` outputs with `terraform_remote_state`
+  (the API ID is the first part of `api_gateway_url`), so nothing is copied by hand.
 - **Lambda's own role:** the infrastructure role may attach only `AWSLambdaBasicExecutionRole`
   (condition on `iam:PolicyARN`), may pass the role only to Lambda (`iam:PassedToService`), and has no
   `iam:PutRolePolicy`. Otherwise it could use the function to gain more access.
 - **No role can change the three pipeline roles or the OIDC provider.** The owner applies this stack
-  from the laptop after the pull request is reviewed.
+  from the laptop after the pull request is reviewed. Phases 1 and 2 are the one exception: they set
+  the stack up before its pull request exists, so the owner reviews the code and plan locally.
 - **Saved plans:** the plan job passes the plan's SHA-256 to the apply job, which checks it before
   applying. The image deploy shares the main role, so the bucket alone doesn't prove that the plan is
   the approved one.
@@ -97,21 +106,24 @@ reviewer, `main` only) are what protect the infrastructure role.
 - `infrastructure/.terraform.lock.hcl` - new to git, as is the one in `infrastructure-access/`
 - `.gitignore` - `.terraform*` becomes `.terraform/`, and add `tfplan` and `*.tfplan`
 - `.github/workflows/infrastructure-plan.yml` - pull requests only, with the pull request role and
-  `-lock=false`. Also plans `infrastructure-access/`
+  `-lock=false`. Also plans `infrastructure-access/`, and runs when either folder changes
 - `.github/workflows/infrastructure-deploy.yml` - main role for `plan`, infrastructure role for
   `apply`, and the SHA-256 check
 - `.github/workflows/build-and-deploy.yml` - main role
+- All three AWS workflows - `mask-aws-account-id: true`, because plan logs on a public repo print ARNs
 - `.github/workflows/security-checks.yml` - scan `infrastructure-access/` too
 - `.caddis/map/STRUCTURE.md` - `oidc-terraform` becomes `infrastructure-access`
 
 ## Phases
-Phases 1 and 2 run from the laptop. Their code is committed in Phase 3's pull request, once it no
-longer describes the old role. Claude writes, and the owner runs every command that changes AWS.
+Phases 1 and 2 run from the laptop, and each is committed to the branch when it's done. The old role is
+left out of the commits, because the repo is public. Claude writes, and the owner runs every command that
+changes AWS.
 
-### Phase 1 - Shared state
+### Phase 1 - Shared state - DONE (2026-12-28)
 Owner checks first:
-- [ ] Versioning is on for the state bucket: `aws s3api get-bucket-versioning --bucket <bucket>`
-- [ ] The laptop's AWS login can manage IAM without using the GitHub role
+- [x] Versioning is on for the state bucket. Turn it on if needed, then check it with
+  `aws s3api get-bucket-versioning --bucket <bucket>`
+- [x] The laptop's AWS login can manage IAM without using the GitHub role
 
 Then:
 1. Save the output of `terraform state list` in `oidc-terraform/`, and check `terraform plan` there
@@ -120,7 +132,8 @@ Then:
    the originals alone.
 3. Add the backend, provider and version blocks. Use AWS provider 6: going back to 5 can make the
    state unreadable.
-4. The owner runs `terraform init -migrate-state` in the new folder.
+4. Change `.gitignore` so lock files can be committed and saved plans can't.
+5. The owner runs `terraform init -migrate-state` in the new folder.
 
 **Gate:** `terraform plan` in the new folder reports no changes, `terraform state list` matches the
 saved list, and the bucket has versioning, encryption and public access blocked.
@@ -138,19 +151,24 @@ saved list, and the bucket has versioning, encryption and public access blocked.
 - `aws accessanalyzer validate-policy` reports no errors or security warnings for each policy
 - `checkov -d infrastructure-access` passes, with a reason beside each skip
 - `aws iam simulate-principal-policy` allows every action listed for each role, and refuses
-  `iam:PutRolePolicy` and changes to the pipeline roles
+  `iam:PutRolePolicy` and changes to the pipeline roles. A script passes the real resource ARNs and
+  condition values, because without them AWS tests against `*` and reports false refusals
 
 **Way back:** delete the new roles. Nothing uses them yet.
 
 ### Phase 3 - Switch the workflows
-1. The owner adds three GitHub secrets: `AWS_ROLE_ARN_PULL_REQUEST`, `AWS_ROLE_ARN_MAIN` and
+1. Check that `terraform plan` in `infrastructure/` shows no changes, so the tags are the only ones.
+2. The owner adds three GitHub secrets: `AWS_ROLE_ARN_PULL_REQUEST`, `AWS_ROLE_ARN_MAIN` and
    `AWS_ROLE_ARN_INFRASTRUCTURE`. `AWS_ROLE_ARN` stays for now.
-2. Point the workflows at the new roles, and add a `Project` tag to everything in `infrastructure/`
-   with `default_tags`. It is a harmless real change that proves the infrastructure role can write.
-3. Commit the stack.
+3. Point the workflows at the new roles, with account masking, the SHA-256 check and the wider scan.
+4. In `infrastructure/`, turn on `use_lockfile`, add the provider lock file for Linux and macOS, and add
+   a `Project` tag to everything with `default_tags`. The tag is a harmless real change that proves the
+   infrastructure role can write.
+5. Update `STRUCTURE.md`, and commit the stack.
 
 **Gate:** on the pull request, both plans run with the pull request role. `infrastructure/` shows only
-tag changes and `infrastructure-access/` shows none.
+tag changes and `infrastructure-access/` shows none. Run locally, the SHA-256 step fails on a changed
+plan file.
 
 **After merging**, as tick boxes on the pull request:
 - [ ] The image deploys with the main role
@@ -167,11 +185,6 @@ tag changes and `infrastructure-access/` shows none.
 2. `terraform plan` reports no changes in both stacks
 3. `git grep` finds no account IDs, keys or role ARNs in the change
 
-## Open Questions
-- **Is the `infrastructure` environment set to require the owner's review and allow only `main`?** On
-  2026-12-27 a deploy from a branch was refused, which suggests the branch rule works. The reviewer
-  still needs confirming.
-
 ## Decisions
 - 2026-12-27: applying infrastructure waits for approval, as `infrastructure-deploy.yml` does.
 - 2026-12-27: Claude writes every phase and the owner reviews. The owner runs every command that
@@ -182,3 +195,5 @@ tag changes and `infrastructure-access/` shows none.
 - 2026-12-27: GitHub can't change these roles (owner). That needs a fourth, powerful role with a
   permissions boundary, its own protected environment and workflow, which adds more risk than it
   saves while the roles rarely change. Look at it again if changing them by hand becomes a chore.
+- 2026-12-28: the `Infrastructure` environment requires the owner's review and allows only `main`,
+  checked through the GitHub API.
