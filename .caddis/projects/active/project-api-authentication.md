@@ -1,6 +1,7 @@
 # Sign-in for the API
 
-**Status:** Phase 1 done. Phase 2 is next, after a review
+**Status:** Phase 2 written, not deployed yet
+**Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
 **Depends on:** None
@@ -30,8 +31,9 @@ sent it, only invited people can have an account, and the health check stays ope
 - Checked on 2026-12-28 against `dev`: health gives 200, and no token or a made-up one gives 401. The pool
   has no accounts, so new account rules affect nobody.
 - The app doesn't know who is calling. Nothing in `app/` reads the token or its claims.
-- API Gateway passes the verified claims in the Lambda event, at
-  `requestContext.authorizer.jwt.claims`. Mangum puts that event in `request.scope["aws.event"]`. The
+- API Gateway passes the verified claims in the Lambda event, at `requestContext.authorizer.claims`. That
+  is payload format 1.0, which the live integration uses. Most examples online show format 2.0, which has
+  an extra `jwt` level. Mangum puts that event in `request.scope["aws.event"]`. The
   `sub` claim is the user's ID, and both ID and access tokens have it.
 - Locally there is no gateway and no event.
 - `add-api-gateway-authorizer` has nothing left to bring over. Notes: `.caddis/backlog.private.md`.
@@ -78,8 +80,9 @@ Suggested: Claude writes it, because it is a few lines of Terraform.
 **Gate:**
 - The plan is 0 to add, 1 to change, 0 to destroy, and the change is the user pool. Stop if it says
   "must be replaced", because that deletes every account
-- After the approved deploy, signing up without an invite is refused, and a test account made by the owner
-  gets a forecast
+- After the approved deploy, `aws cognito-idp sign-up` with the client ID and a 12-character password fails
+  with `NotAuthorizedException`
+- A test account made with the README steps gets a forecast
 - A second plan shows no changes
 
 **Way back:** revert the change and deploy again. Accounts are kept.
@@ -93,8 +96,14 @@ practising and the later features build on them.
 
 **Gate:** the tests pass, lint and format pass, and there are no new type errors. With `LOCAL_USER_ID` set,
 the local server gives a forecast. Without it, the server gives 401.
+After the deploy, a valid token gives 200 from `dev`, because only that proves the claims are where the app
+looks.
+
+**Way back:** revert and merge, which deploys the previous code.
 
 ## Tests
+Events in the tests use payload format 1.0. `conftest.py` clears `local_user_id` before every test, so a
+developer's `.env` can't change the results.
 - An event with a `sub` claim gives that user
 - An event without claims, or with an empty `sub`, gives 401
 - An event without claims gives 401 even when `LOCAL_USER_ID` is set
@@ -113,10 +122,9 @@ Against `dev`, after the last deploy:
 - Sign-up and sign-in screens, which belong to the app
 - Storing anything about users
 
-## Open Questions
-- **Who can create an account?** Default: only people the owner invites, because there is no app to sign up
-  from yet and it keeps use and cost under control. Opening it later is a one-line change.
-
 ## Decisions
 - 2026-12-27: Cognito instead of an API key. Personal advice needs to know the user, and a key inside a
   mobile app can be extracted.
+- 2026-12-28: accounts are invite-only for now (owner). There is no app to sign up from yet, and it keeps
+  use and cost under control. Opening it later is a one-line change.
+- 2026-12-28: Claude writes Phase 2 (owner).
