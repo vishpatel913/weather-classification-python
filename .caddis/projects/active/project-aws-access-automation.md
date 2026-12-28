@@ -1,6 +1,6 @@
 # Narrow the AWS roles and bring them into git
 
-**Status:** Phase 1 done. Phase 2 is next
+**Status:** Phases 1 and 2 done. Phase 3 is next
 **Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
@@ -73,8 +73,8 @@ reviewer, `main` only) are what protect the infrastructure role.
 | Role | State bucket | Everything else |
 | --- | --- | --- |
 | pull request | list the bucket; read both state files | read the settings of everything both stacks manage |
-| main | the same, plus read, write and delete the infrastructure lock file, and write `plans/*` | the same reads, plus log in to ECR, push to this repository, and update this function's code |
-| infrastructure | list the bucket; read and write the infrastructure state; read, write and delete its lock file; read and delete `plans/*` | the same reads, plus change this app's resources |
+| main | list the bucket; read the infrastructure state; read, write and delete its lock file; write `plans/*` | read the settings of the app's resources, log in to ECR, push to this repository, and update this function's code |
+| infrastructure | list the bucket; read and write the infrastructure state; read, write and delete its lock file; read and delete `plans/*` | the same app reads, plus change this app's resources |
 
 - **Reads for a plan:** ECR repository, lifecycle policy and tags; Lambda function, versions, policy,
   concurrency and code signing; IAM roles, policies, attachments and the OIDC provider; log groups
@@ -82,8 +82,9 @@ reviewer, `main` only) are what protect the infrastructure role.
 - **Actions that can't be limited to one resource (`*`):** `ecr:GetAuthorizationToken`,
   `logs:DescribeLogGroups`, and the log delivery actions that API Gateway access logs need.
 - **Changes the infrastructure role can make:** create, update, delete and tag, limited to this app's
-  ECR repository, Lambda function, log groups, Lambda role, API and user pool. API Gateway tags use a
-  separate `/tags/` resource, which has to be allowed too. Phase 2 lists every action in the code.
+  ECR repository, Lambda function, log groups and Lambda role. It can update the API and user pool but
+  not delete them: a new API has a different URL, and deleting the pool deletes every user. API Gateway tags use a
+  separate `/tags/` resource, which has to be allowed too. `policies.tf` lists every action.
 - **API Gateway and Cognito** use generated IDs, so the infrastructure role is limited to the current
   API and user pool. Recreating either needs a role change first, which is a useful brake.
   The access stack reads both IDs from the `infrastructure/` outputs with `terraform_remote_state`
@@ -139,7 +140,7 @@ Then:
 saved list, and the bucket has versioning, encryption and public access blocked.
 **Way back:** the original folder still works with its local state.
 
-### Phase 2 - Narrow roles
+### Phase 2 - Narrow roles - DONE (2026-12-28)
 1. Write the three roles beside the existing one.
 2. Use `removed` blocks with `destroy = false` for the old role, its policy and the attachment, so the
    code forgets them without deleting them. They stay live as the fallback.
@@ -197,3 +198,8 @@ plan file.
   saves while the roles rarely change. Look at it again if changing them by hand becomes a chore.
 - 2026-12-28: the `Infrastructure` environment requires the owner's review and allows only `main`,
   checked through the GitHub API.
+- 2026-12-28: only the pull request role can read the access stack, because it is the only one that
+  plans it.
+- 2026-12-28: the infrastructure role can't delete the API or the user pool.
+- 2026-12-28: the `removed` blocks were deleted once applied, because Terraform no longer tracks the old
+  role.
