@@ -1,18 +1,11 @@
 # Narrow the AWS roles and bring them into git
 
-**Status:** Phase 3 built. Its gate runs on the pull request
+**Status:** Complete
 **Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
 **Depends on:** None
 **Intent:** None
-
-## Pick up here
-The plan has had its second review. Start at the first phase that isn't marked DONE. Each phase begins
-with what the owner runs.
-
-The live state is now in S3. Keep `oidc-terraform/` until Phase 3 is finished anyway: it is the way back,
-and it exists only on the laptop.
 
 ## Goal
 GitHub Actions uses roles that can do only their own job, defined in reviewed code with shared state.
@@ -158,7 +151,7 @@ saved list, and the bucket has versioning, encryption and public access blocked.
 
 **Way back:** delete the new roles. Nothing uses them yet.
 
-### Phase 3 - Switch the workflows
+### Phase 3 - Switch the workflows - DONE (2026-12-28)
 1. Check that `terraform plan` in `infrastructure/` shows no changes, so the tags are the only ones.
 2. The owner adds three GitHub secrets: `AWS_ROLE_ARN_PULL_REQUEST`, `AWS_ROLE_ARN_MAIN` and
    `AWS_ROLE_ARN_INFRASTRUCTURE`. `AWS_ROLE_ARN` stays for now.
@@ -204,3 +197,28 @@ plan file.
 - 2026-12-28: the infrastructure role can't delete the API or the user pool.
 - 2026-12-28: the `removed` blocks were deleted once applied, because Terraform no longer tracks the old
   role.
+
+## What Was Built
+- `infrastructure-access/` defines the GitHub login and three roles, with shared, locked state. The owner
+  applies it by hand after review.
+- Every AWS workflow uses its own role. The apply job refuses a plan that isn't the approved one, and
+  account IDs are masked in logs.
+- `infrastructure/` has a state lock, pinned provider versions and a `Project` tag on its resources.
+- On the pull request, both plans ran with the new role: 8 tag changes in `infrastructure/`, none in
+  `infrastructure-access/`.
+- **Left for after the merge**, as tick boxes on pull request #8: the first deploys with the main and
+  infrastructure roles, then removing the old role, its policy, its secret and `oidc-terraform/`. The main
+  and infrastructure roles only work from `main`, so a branch can't test them.
+
+## Key Files
+- `infrastructure-access/roles.tf` - who can use each role
+- `infrastructure-access/policies.tf` - what each role can do
+- `.github/workflows/infrastructure-plan.yml`, `infrastructure-deploy.yml`, `build-and-deploy.yml`
+
+## Lessons Learned
+- Terraform's S3 lock needs read, write and delete on the lock file.
+- Checkov given two `-d` folders scans the first one twice and skips the second, so each folder has its
+  own command.
+- AWS compares GitHub environment names by exact case, and GitHub doesn't.
+- A new kind of AWS resource in `infrastructure/` needs its permissions added in `infrastructure-access/`
+  and applied first, or the deploy is refused.
