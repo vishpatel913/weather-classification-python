@@ -14,7 +14,7 @@ Security details stay out of this file because the repo is public. They go in
 
 Files are in `.caddis/projects/active/`.
 
-1. `project-aws-access-automation` (**INF**) - planned, paused before Phase 1. Start at its "Pick up here"
+1. `project-aws-access-automation` (**INF**) - in progress, Phase 3 of 3
 2. `project-api-authentication` (**INF**), after 1. Update its plan first: most of its Phase 1 is done
 3. `project-dev-prod-environments` (**INF**), after 1
 4. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`

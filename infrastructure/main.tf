@@ -10,15 +10,23 @@ terraform {
   }
 
   backend "s3" {
-    encrypt = true
-    region  = "us-east-1"
-    bucket  = "weather-terraform-state-files"
-    key     = "states/terraform.tfstate"
+    encrypt      = true
+    region       = "us-east-1"
+    bucket       = "weather-terraform-state-files"
+    key          = "states/terraform.tfstate"
+    use_lockfile = true
   }
 }
 
 provider "aws" {
   region = var.aws_region
+
+  # Added to every resource that supports tags, to show what belongs to this app
+  default_tags {
+    tags = {
+      Project = var.app_name
+    }
+  }
 }
 
 # resource "aws_s3_bucket" "terraform_statefile_store" {

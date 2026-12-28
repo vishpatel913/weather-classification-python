@@ -1,6 +1,6 @@
 # Narrow the AWS roles and bring them into git
 
-**Status:** Phases 1 and 2 done. Phase 3 is next
+**Status:** Phase 3 built. Its gate runs on the pull request
 **Reviewed:** 2026-12-28
 **Type:** Project
 **Phases:** 3
@@ -109,8 +109,9 @@ reviewer, `main` only) are what protect the infrastructure role.
 - `.github/workflows/infrastructure-plan.yml` - pull requests only, with the pull request role and
   `-lock=false`. Also plans `infrastructure-access/`, and runs when either folder changes
 - `.github/workflows/infrastructure-deploy.yml` - main role for `plan`, infrastructure role for
-  `apply`, and the SHA-256 check
-- `.github/workflows/build-and-deploy.yml` - main role
+  `apply`, and the SHA-256 check. The step that collected Terraform outputs goes, because nothing used
+  them and GitHub drops outputs that contain a masked account ID
+- `.github/workflows/build-and-deploy.yml` - main role, and `checkout@v4`
 - All three AWS workflows - `mask-aws-account-id: true`, because plan logs on a public repo print ARNs
 - `.github/workflows/security-checks.yml` - scan `infrastructure-access/` too
 - `.caddis/map/STRUCTURE.md` - `oidc-terraform` becomes `infrastructure-access`

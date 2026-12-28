@@ -1,15 +1,13 @@
 name: Infrastructure - Plan
 
+# Pull requests only: the role it uses trusts nothing else. Plans on main are part of the deploy.
 on:
-  workflow_dispatch:
   pull_request:
     branches: [ main ]
     paths:
       - 'infrastructure/**'
-  push:
-    branches: [ main ]
-    paths:
-      - 'infrastructure/**'
+      - 'infrastructure-access/**'
+      - '.github/workflows/infrastructure-plan.yml'
 
 permissions:
   id-token: write
@@ -21,11 +19,16 @@ env:
 
 jobs:
   terraform-plan:
+    name: Plan ${{ matrix.folder }}
     runs-on: ubuntu-latest
-    
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [ infrastructure, infrastructure-access ]
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v2
@@ -35,13 +38,15 @@ jobs:
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
-        role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+        role-to-assume: ${{ secrets.AWS_ROLE_ARN_PULL_REQUEST }}
         aws-region: ${{ env.AWS_REGION }}
+        mask-aws-account-id: true
 
     - name: Terraform Init
-      working-directory: ./infrastructure
+      working-directory: ${{ matrix.folder }}
       run: terraform init
 
+    # No lock, because this role can only read the state
     - name: Terraform Plan
-      working-directory: ./infrastructure
-      run: terraform plan -no-color
+      working-directory: ${{ matrix.folder }}
+      run: terraform plan -no-color -lock=false

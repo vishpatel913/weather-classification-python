@@ -53,7 +53,7 @@ jobs:
 
       # To accept a finding, add a checkov:skip comment with a reason to the resource
       - name: 🔎 Scan Terraform
-        run: checkov -d infrastructure --framework terraform --compact --quiet
+        run: checkov -d infrastructure -d infrastructure-access --framework terraform --compact --quiet
 
   secrets:
     name: 🔑 Committed secrets
