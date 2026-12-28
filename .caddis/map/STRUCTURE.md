@@ -8,7 +8,7 @@
 
 | Area | What it is | Key files |
 | --- | --- | --- |
-| `app/routers` | HTTP endpoints | `v1/weather_router.py`, `base_router.py` |
+| `app/routers` | HTTP endpoints, and who the signed-in user is | `v1/weather_router.py`, `base_router.py`, `dependencies.py` |
 | `app/schemas` | Pydantic request, response and weather models | `weather_data.py`, `api/weather_response.py` |
 | `app/services/weather` | Fetches, caches and maps Open-Meteo data | `service.py`, `api_client.py`, `mappers.py` |
 | `app/services/classification` | Comfort calculator, a stub | `comfort_calculator/` |
@@ -33,7 +33,8 @@
 ## Main flows
 
 A forecast request:
-1. `app/routers/v1/weather_router.py` validates the query and creates a `WeatherService`
+1. `app/routers/v1/weather_router.py` checks for a signed-in user (`dependencies.py`), validates the query
+   and creates a `WeatherService`
 2. `app/services/weather/service.py` builds the Open-Meteo parameters
 3. `app/services/weather/api_client.py` checks the cache, or calls Open-Meteo
 4. `app/services/weather/mappers.py` turns the JSON into `app/schemas/weather_data.py` models

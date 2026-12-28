@@ -14,9 +14,8 @@ Security details stay out of this file because the repo is public. They go in
 
 Files are in `.caddis/projects/active/`.
 
-1. `project-api-authentication` (**INF**, **PY**) - Phase 1 of 3 done
-2. `project-dev-prod-environments` (**INF**)
-3. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
+1. `project-dev-prod-environments` (**INF**)
+2. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
 
 Any time: `task-hourly-forecast-length` (**PY**)
 

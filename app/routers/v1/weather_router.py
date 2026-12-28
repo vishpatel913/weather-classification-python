@@ -4,6 +4,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 import structlog
 
+from app.routers.dependencies import get_current_user
 from app.schemas.api.weather_response import (
     WeatherRequestParams,
     WeatherForecastResponse,
@@ -12,7 +13,13 @@ from app.services.weather import WeatherService
 
 logger = structlog.get_logger()
 
-WeatherRouter = APIRouter(prefix="/v1/weather", tags=["weather"])
+# Set on the router, so that every weather endpoint needs a signed-in user
+WeatherRouter = APIRouter(
+    prefix="/v1/weather",
+    tags=["weather"],
+    dependencies=[Depends(get_current_user)],
+    responses={status.HTTP_401_UNAUTHORIZED: {"description": "Not signed in"}},
+)
 
 
 async def get_weather_params(

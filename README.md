@@ -12,9 +12,14 @@ python3 -m pip install requirements-dev.txt
 
 ### Running
 
+Weather endpoints need a signed-in user. Nobody can sign in to a local server, so `LOCAL_USER_ID` stands
+in for one, and any value works. Set it here or in `.env`. It has no effect once deployed.
+
 ```bash
-python3 -m app.main
+LOCAL_USER_ID=local-user python3 -m app.main
 ```
+
+Then open http://localhost:8080/dev/api/v1/weather/current?latitude=51.5&longitude=-0.1
 
 ## Calling the deployed API
 

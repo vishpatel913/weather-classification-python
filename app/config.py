@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     # Health check settings
     health_check_timeout: int = Field(default=5)
 
+    # User that requests belong to on a local server, where nobody can sign in. Ignored behind API
+    # Gateway, so it cannot bypass sign-in once deployed.
+    local_user_id: str = Field(default="")
+
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", case_sensitive=False
     )
