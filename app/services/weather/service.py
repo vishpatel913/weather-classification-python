@@ -7,6 +7,7 @@ from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastDa
 
 from .api_client import WeatherAPIClient
 from .mappers import map_current_weather, map_daily_weather, map_hourly_weather
+from .models import WeatherApiOptions, WeatherApiParams
 
 logger = structlog.get_logger()
 
@@ -43,17 +44,18 @@ class WeatherService:
         "uv_index_max",
     ]
 
-    DEFAULT_PARAMS = {
+    # Days to fetch when the caller does not say
+    DEFAULT_FORECAST_DAYS = 3
+    DEFAULT_HOURLY_DAYS = 7
+
+    DEFAULT_PARAMS: WeatherApiOptions = {
         "wind_speed_unit": "kmh",
         "timezone": "auto",
         "current": CURRENT_PARAMS,
         "daily": DAILY_PARAMS,
         "hourly": CURRENT_PARAMS,
-        "forecast_days": 3,
+        "forecast_days": DEFAULT_FORECAST_DAYS,
     }
-
-    # Days of hourly weather to fetch when the caller does not say
-    DEFAULT_HOURLY_DAYS = 7
 
     def __init__(self, cache_duration_minutes: int = 30):
         self.api_client = WeatherAPIClient(
@@ -74,7 +76,7 @@ class WeatherService:
         )
 
         # Fetch from API
-        params = {
+        params: WeatherApiParams = {
             "latitude": latitude,
             "longitude": longitude,
             **self.DEFAULT_PARAMS,
@@ -90,7 +92,7 @@ class WeatherService:
         self,
         latitude: float,
         longitude: float,
-        forecast_length: int = DEFAULT_PARAMS["forecast_days"],
+        forecast_length: int = DEFAULT_FORECAST_DAYS,
     ) -> list[WeatherDailyForecastData]:
         """Fetch daily weather from Open-Meteo API"""
 
@@ -99,7 +101,7 @@ class WeatherService:
         )
 
         # Fetch from API
-        params = {
+        params: WeatherApiParams = {
             "latitude": latitude,
             "longitude": longitude,
             **self.DEFAULT_PARAMS,
@@ -125,7 +127,7 @@ class WeatherService:
         )
 
         # Fetch from API
-        params = {
+        params: WeatherApiParams = {
             "latitude": latitude,
             "longitude": longitude,
             **self.DEFAULT_PARAMS,

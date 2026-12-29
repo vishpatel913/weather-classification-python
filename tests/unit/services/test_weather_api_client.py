@@ -96,7 +96,7 @@ class TestWeatherAPIClient:
             assert mock_client.return_value.__aenter__.return_value.get.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_fetch_weather_data_timeout(self, api_client):
+    async def test_fetch_weather_data_timeout(self, api_client, sample_coordinates):
         """Test API timeout handling"""
         with patch("httpx.AsyncClient") as mock_client:
             mock_client.return_value.__aenter__.return_value.get.side_effect = (
@@ -104,12 +104,12 @@ class TestWeatherAPIClient:
             )
 
             with pytest.raises(WeatherAPITimeoutError) as exc_info:
-                await api_client.fetch_weather_data({"test": "param"})
+                await api_client.fetch_weather_data({**sample_coordinates})
 
             assert "Weather service timeout" in str(exc_info.value)
 
     @pytest.mark.asyncio
-    async def test_fetch_weather_data_http_error(self, api_client):
+    async def test_fetch_weather_data_http_error(self, api_client, sample_coordinates):
         """Test HTTP error handling"""
         with patch("httpx.AsyncClient") as mock_client:
             mock_response = AsyncMock()
@@ -127,13 +127,15 @@ class TestWeatherAPIClient:
             )
 
             with pytest.raises(WeatherAPIHTTPError) as exc_info:
-                await api_client.fetch_weather_data({"test": "param"})
+                await api_client.fetch_weather_data({**sample_coordinates})
 
             assert "Weather API error: 404" in str(exc_info.value)
             assert exc_info.value.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_fetch_weather_data_unexpected_error(self, api_client):
+    async def test_fetch_weather_data_unexpected_error(
+        self, api_client, sample_coordinates
+    ):
         """Test unexpected error handling"""
         with patch("httpx.AsyncClient") as mock_client:
             mock_client.return_value.__aenter__.return_value.get.side_effect = (
@@ -141,7 +143,7 @@ class TestWeatherAPIClient:
             )
 
             with pytest.raises(WeatherServiceError) as exc_info:
-                await api_client.fetch_weather_data({"test": "param"})
+                await api_client.fetch_weather_data({**sample_coordinates})
 
             assert "Weather service unavailable" in str(exc_info.value)
 

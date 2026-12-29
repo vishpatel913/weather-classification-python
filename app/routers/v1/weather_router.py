@@ -31,7 +31,7 @@ ForecastLength = Annotated[int, Query(..., ge=1, le=16)]
 async def get_weather_params(
     latitude: Latitude,
     longitude: Longitude,
-    forecast_length: ForecastLength = 3,
+    forecast_length: ForecastLength = WeatherService.DEFAULT_FORECAST_DAYS,
 ):
     """Extracts and returns weather request parameters from query."""
     return WeatherRequestParams(

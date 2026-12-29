@@ -33,18 +33,22 @@ class WeatherApiResponse(TypedDict):
     daily_units: dict[str, str] | None
 
 
-class WeatherApiParams(TypedDict):
+class WeatherApiOptions(TypedDict, total=False):
+    """Optional weather API settings. Open-Meteo uses its own default for any left out"""
+
+    current: list[str]
+    daily: list[str]
+    hourly: list[str]
+
+    timezone: str
+    forecast_days: int
+    wind_speed_unit: str
+    temperature_unit: str
+    precipitation_unit: str
+
+
+class WeatherApiParams(WeatherApiOptions):
     """Model for weather API request parameters"""
 
     latitude: float
     longitude: float
-
-    current: list[str] | None
-    daily: list[str] | None
-    hourly: list[str] | None
-
-    timezone: str = "auto"
-    forecast_days: int | None = 3
-    wind_speed_unit: str | None = "kmh"
-    temperature_unit: str | None = "celsius"
-    precipitation_unit: str | None = "mm"
