@@ -23,12 +23,28 @@ WeatherRouter = APIRouter(
 )
 
 
+Latitude = Annotated[float, Query(..., ge=-90, le=90)]
+Longitude = Annotated[float, Query(..., ge=-180, le=180)]
+ForecastLength = Annotated[int, Query(..., ge=1, le=16)]
+
+
 async def get_weather_params(
-    latitude: Annotated[float, Query(..., ge=-90, le=90)],
-    longitude: Annotated[float, Query(..., ge=-180, le=180)],
-    forecast_length: Annotated[int, Query(..., ge=1, le=16)] = 3,
+    latitude: Latitude,
+    longitude: Longitude,
+    forecast_length: ForecastLength = 3,
 ):
     """Extracts and returns weather request parameters from query."""
+    return WeatherRequestParams(
+        latitude=latitude, longitude=longitude, forecast_length=forecast_length
+    )
+
+
+async def get_hourly_weather_params(
+    latitude: Latitude,
+    longitude: Longitude,
+    forecast_length: ForecastLength = WeatherService.DEFAULT_HOURLY_DAYS,
+):
+    """Extracts and returns request parameters for hourly weather, which has its own default."""
     return WeatherRequestParams(
         latitude=latitude, longitude=longitude, forecast_length=forecast_length
     )
@@ -76,7 +92,7 @@ async def get_current_forecast(
 
 @WeatherRouter.get("/hourly", response_model=WeatherForecastResponse)
 async def get_hourly_forecast(
-    query: Annotated[WeatherRequestParams, Depends(get_weather_params)],
+    query: Annotated[WeatherRequestParams, Depends(get_hourly_weather_params)],
     weather_service: WeatherService = Depends(get_weather_service),
 ):
     """Handler for getting hourly weather conditions"""

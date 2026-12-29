@@ -65,8 +65,8 @@ Paths start with `/dev/api`, both locally and when deployed.
 | `GET /v1/weather/hourly` | An hour-by-hour forecast, for `forecast_length` days |
 | `GET /v1/weather/daily` | A day-by-day forecast, for `forecast_length` days |
 
-Weather endpoints need a `latitude` and `longitude`. `forecast_length` is optional, from 1 to 16, and
-defaults to 3.
+Weather endpoints need a `latitude` and `longitude`. `forecast_length` is optional, from 1 to 16. It
+defaults to 7 for hourly and 3 for daily.
 
 To create an account and call the deployed API, see [AUTH.md](AUTH.md).
 

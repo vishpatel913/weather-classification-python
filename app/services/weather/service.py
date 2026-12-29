@@ -52,6 +52,9 @@ class WeatherService:
         "forecast_days": 3,
     }
 
+    # Days of hourly weather to fetch when the caller does not say
+    DEFAULT_HOURLY_DAYS = 7
+
     def __init__(self, cache_duration_minutes: int = 30):
         self.api_client = WeatherAPIClient(
             base_url=settings.weather_api_base_url,
@@ -113,7 +116,7 @@ class WeatherService:
         self,
         latitude: float,
         longitude: float,
-        forecast_length: int = 1,
+        forecast_length: int = DEFAULT_HOURLY_DAYS,
     ) -> list[WeatherForecastData]:
         """Fetch daily weather from Open-Meteo API"""
 

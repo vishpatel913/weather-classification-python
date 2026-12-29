@@ -58,3 +58,35 @@ class TestForecastLength:
         assert result.status_code == 200
         request = weather_api_mock["forecast"].calls.last.request
         assert request.url.params["forecast_days"] == str(forecast_length)
+
+    @pytest.mark.parametrize(
+        ("endpoint", "mock_response", "expected_days"),
+        [
+            ("hourly", "mock_hourly_weather_api_response", 7),
+            ("daily", "mock_daily_weather_api_response", 3),
+        ],
+    )
+    def test_default_length(
+        self,
+        *,
+        request,
+        test_client,
+        weather_api_mock,
+        sample_coordinates,
+        endpoint,
+        mock_response,
+        expected_days,
+    ):
+        """Test each endpoint's length when the caller leaves it out"""
+        weather_api_mock["forecast"].respond(
+            json=request.getfixturevalue(mock_response)
+        )
+
+        result = test_client.get(
+            f"/dev/api/v1/weather/{endpoint}", params=sample_coordinates
+        )
+
+        assert result.status_code == 200
+        assert result.json()["forecast_length"] == expected_days
+        api_request = weather_api_mock["forecast"].calls.last.request
+        assert api_request.url.params["forecast_days"] == str(expected_days)
