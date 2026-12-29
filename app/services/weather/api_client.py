@@ -1,13 +1,11 @@
 """Weather API client - handles HTTP communication"""
 
-from typing import List, Optional
 import httpx
 import structlog
 
 from .cache import WeatherCache
+from .exceptions import WeatherAPIHTTPError, WeatherAPITimeoutError, WeatherServiceError
 from .models import WeatherApiParams, WeatherApiResponse
-
-from .exceptions import WeatherAPITimeoutError, WeatherAPIHTTPError, WeatherServiceError
 
 logger = structlog.get_logger()
 
@@ -19,13 +17,13 @@ class WeatherAPIClient:
         self,
         base_url: str,
         timeout: float,
-        cache_duration_minutes: Optional[int] = None,
+        cache_duration_minutes: int | None = None,
     ):
         self.base_url = base_url
         self.timeout = timeout
         self.cache = WeatherCache(cache_duration_minutes)
 
-    def _get_cache_key(self, params: WeatherApiParams) -> List[str]:
+    def _get_cache_key(self, params: WeatherApiParams) -> list[str]:
         cache_keys = [params.get("forecast_days")]
         for weather_type in ["current", "hourly", "daily"]:
             if weather_type in params:

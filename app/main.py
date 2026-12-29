@@ -1,13 +1,14 @@
 """Main application entry point for the FastAPI service."""
 
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
+from app.config import settings
 from app.routers.base_router import BaseRouter
 from app.routers.v1.weather_router import WeatherRouter
-from app.config import settings
 
 
 @asynccontextmanager

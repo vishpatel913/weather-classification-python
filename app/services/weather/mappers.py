@@ -1,7 +1,5 @@
 """Utils to map weather API responses to internal data models"""
 
-from typing import List
-
 import structlog
 
 from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastData
@@ -46,7 +44,7 @@ def map_current_weather(data: WeatherApiResponse) -> WeatherForecastData:
         raise WeatherAPIFormatError("Invalid current weather data format") from e
 
 
-def map_daily_weather(data: WeatherApiResponse) -> List[WeatherDailyForecastData]:
+def map_daily_weather(data: WeatherApiResponse) -> list[WeatherDailyForecastData]:
     """Map daily weather API response to list of WeatherDailyForecastData"""
     try:
         daily_data = data["daily"]
@@ -99,7 +97,7 @@ def map_daily_weather(data: WeatherApiResponse) -> List[WeatherDailyForecastData
         raise WeatherAPIFormatError("Invalid daily weather data format") from e
 
 
-def map_hourly_weather(data: WeatherApiResponse) -> List[WeatherForecastData]:
+def map_hourly_weather(data: WeatherApiResponse) -> list[WeatherForecastData]:
     """Map hourly weather API response to list of WeatherForecastData"""
     try:
         hourly_data = data["hourly"]

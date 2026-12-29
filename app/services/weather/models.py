@@ -1,7 +1,7 @@
 """Weather service data models and enums"""
 
 from enum import Enum
-from typing import Optional, TypedDict, Dict, List
+from typing import TypedDict
 
 
 class WeatherDataType(Enum):
@@ -25,12 +25,12 @@ class WeatherApiResponse(TypedDict):
     timezone: str
     timezone_abbreviation: str
     elevation: float
-    current: Optional[Dict[str, WeatherApiResponseValue]]
-    hourly: Optional[List[WeatherApiResponseValue]]
-    daily: Optional[List[WeatherApiResponseValue]]
-    current_units: Optional[Dict[str, str]]
-    hourly_units: Optional[Dict[str, str]]
-    daily_units: Optional[Dict[str, str]]
+    current: dict[str, WeatherApiResponseValue] | None
+    hourly: list[WeatherApiResponseValue] | None
+    daily: list[WeatherApiResponseValue] | None
+    current_units: dict[str, str] | None
+    hourly_units: dict[str, str] | None
+    daily_units: dict[str, str] | None
 
 
 class WeatherApiParams(TypedDict):
@@ -39,12 +39,12 @@ class WeatherApiParams(TypedDict):
     latitude: float
     longitude: float
 
-    current: Optional[List[str]]
-    daily: Optional[List[str]]
-    hourly: Optional[List[str]]
+    current: list[str] | None
+    daily: list[str] | None
+    hourly: list[str] | None
 
     timezone: str = "auto"
-    forecast_days: Optional[int] = 3
-    wind_speed_unit: Optional[str] = "kmh"
-    temperature_unit: Optional[str] = "celsius"
-    precipitation_unit: Optional[str] = "mm"
+    forecast_days: int | None = 3
+    wind_speed_unit: str | None = "kmh"
+    temperature_unit: str | None = "celsius"
+    precipitation_unit: str | None = "mm"

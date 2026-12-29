@@ -1,9 +1,10 @@
 """Unit tests for WeatherService"""
 
 from unittest.mock import patch
+
 import pytest
 
-from app.schemas.weather_data import WeatherForecastData, WeatherDailyForecastData
+from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastData
 from app.services.weather.api_client import WeatherAPIClient
 from app.services.weather.service import WeatherService
 

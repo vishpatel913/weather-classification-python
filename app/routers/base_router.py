@@ -1,11 +1,12 @@
 """Base router for the FastAPI application."""
 
 from datetime import datetime
-from fastapi import APIRouter
-import structlog
 
-from app.schemas.health_check import HealthCheck
+import structlog
+from fastapi import APIRouter
+
 from app.config import settings
+from app.schemas.health_check import HealthCheck
 
 logger = structlog.get_logger()
 

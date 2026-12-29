@@ -1,13 +1,13 @@
 """Weather service package - main public interface"""
 
-from .service import WeatherService
 from .exceptions import (
-    WeatherServiceError,
-    WeatherAPITimeoutError,
-    WeatherAPIHTTPError,
     WeatherAPIFormatError,
+    WeatherAPIHTTPError,
+    WeatherAPITimeoutError,
+    WeatherServiceError,
 )
 from .models import WeatherDataType
+from .service import WeatherService
 
 __all__ = [
     "WeatherService",

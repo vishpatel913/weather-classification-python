@@ -1,6 +1,7 @@
 """Unit tests for WeatherCache and dataclass"""
 
 from datetime import datetime, timedelta
+
 import pytest
 
 from app.services.weather.cache import WeatherCache, WeatherCacheEntry

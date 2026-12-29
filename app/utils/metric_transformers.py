@@ -1,12 +1,11 @@
 """Utility functions for merging metric value and unit maps into unified objects."""
 
-from typing import Dict, Union
-from app.schemas.metric_value import MetricValue, MetricRangeValue
+from app.schemas.metric_value import MetricRangeValue, MetricValue
 
 
 def transform_maps_to_metric(
-    value_map: Dict[str, Union[str, int, float]] = None, unit_map: Dict[str, str] = None
-) -> Dict[str, MetricValue]:
+    value_map: dict[str, str | int | float] = None, unit_map: dict[str, str] = None
+) -> dict[str, MetricValue]:
     """
     Transform maps of values and their units into a dictionary.
     """
@@ -28,8 +27,8 @@ MIN_SUFFIX = "min"
 
 
 def transform_maps_to_metric_range(
-    value_map: Dict[str, Union[str, int, float]] = None, unit_map: Dict[str, str] = None
-) -> Dict[str, MetricRangeValue | MetricValue]:
+    value_map: dict[str, str | int | float] = None, unit_map: dict[str, str] = None
+) -> dict[str, MetricRangeValue | MetricValue]:
     """
     Transform maps of min/max values and their units into a dictionary.
     """

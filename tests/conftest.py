@@ -1,12 +1,14 @@
 """Pytest configuration and fixtures for tests"""
 
-from httpx import Response
 import pytest
 import respx
+from httpx import Response
+
 from app.config import settings
+
 from .mocks.weather_data_mocks import (
-    mock_coordinates,
     mock_base_api_response_data,
+    mock_coordinates,
     mock_current_weather_api_response_data,
     mock_daily_weather_api_response_data,
     mock_hourly_weather_api_response_data,

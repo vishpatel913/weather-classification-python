@@ -1,13 +1,14 @@
 """Weather Router module for handling weather-related API endpoints."""
 
-from typing import Annotated, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from typing import Annotated
+
 import structlog
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.routers.dependencies import get_current_user
 from app.schemas.api.weather_response import (
-    WeatherRequestParams,
     WeatherForecastResponse,
+    WeatherRequestParams,
 )
 from app.services.weather import WeatherService
 
@@ -25,7 +26,7 @@ WeatherRouter = APIRouter(
 async def get_weather_params(
     latitude: Annotated[float, Query(..., ge=-90, le=90)],
     longitude: Annotated[float, Query(..., ge=-180, le=180)],
-    forecast_length: Annotated[Optional[int], Query(..., ge=-180, le=180)] = 3,
+    forecast_length: Annotated[int | None, Query(..., ge=-180, le=180)] = 3,
 ):
     """Extracts and returns weather request parameters from query."""
     return WeatherRequestParams(

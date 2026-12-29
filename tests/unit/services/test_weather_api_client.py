@@ -3,13 +3,13 @@
 import asyncio
 from unittest.mock import AsyncMock, Mock, patch
 
-import pytest
 import httpx
+import pytest
 
 from app.services.weather.api_client import WeatherAPIClient
 from app.services.weather.exceptions import (
-    WeatherAPITimeoutError,
     WeatherAPIHTTPError,
+    WeatherAPITimeoutError,
     WeatherServiceError,
 )
 from app.services.weather.models import WeatherApiParams

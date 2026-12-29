@@ -2,8 +2,8 @@
 
 import structlog
 
-from app.schemas.weather_data import WeatherForecastData, WeatherDailyForecastData
 from app.config import settings
+from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastData
 
 from .api_client import WeatherAPIClient
 from .mappers import map_current_weather, map_daily_weather, map_hourly_weather

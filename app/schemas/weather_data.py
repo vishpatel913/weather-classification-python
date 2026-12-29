@@ -1,9 +1,10 @@
 """Schema definitions for weather data."""
 
 from datetime import datetime
+
 from pydantic import BaseModel, Field
 
-from app.schemas.metric_value import MetricValue, MetricRangeValue
+from app.schemas.metric_value import MetricRangeValue, MetricValue
 
 
 class WeatherForecastBase(BaseModel):

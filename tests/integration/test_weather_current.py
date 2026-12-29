@@ -2,6 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 
@@ -35,11 +36,9 @@ class TestCurrentWeatherEndpoint:
         )
 
         result = test_client.get(
-            (
-                "/dev/api/v1/weather/current?"
-                f"latitude={sample_coordinates['latitude']}&"
-                f"longitude={sample_coordinates['longitude']}"
-            )
+            "/dev/api/v1/weather/current?"
+            f"latitude={sample_coordinates['latitude']}&"
+            f"longitude={sample_coordinates['longitude']}"
         )
 
         assert result.status_code == 200
