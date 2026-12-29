@@ -28,7 +28,7 @@ Any time: `task-hourly-forecast-length` (**PY**)
 ## Python foundations
 
 - [ ] **PY** Get mypy from 118 errors to 0, then make it a CI check. Good early project: optional values, `TypedDict`, generics.
-- [ ] **PY** Add black and isort to the CI checks. Black already passes; isort needs a config that agrees with it.
+- [ ] **PY** Add `ruff format --check` to the CI checks, and drop black, isort and flake8 now that Ruff covers them.
 - [ ] **PY** Tidy packaging: `pyproject.toml` has unused Poetry and pylint sections; choose one tool and one source of versions.
 - [ ] **PY** Remove dead code: `app/lambda.py`, `app/models/`.
 - [ ] **PY** Use timezone-aware datetimes. "The next few hours" depends on it.

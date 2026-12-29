@@ -42,14 +42,15 @@ Run these from the repo root with the virtual environment active.
 | Lint | `python -m pylint app tests` |
 | Check import order and style | `python -m ruff check app tests` |
 | Fix import order and style | `python -m ruff check --fix app tests` |
-| Format | `python -m black app tests` |
-| Check formatting | `python -m black --check app tests` |
+| Format | `python -m ruff format app tests` |
+| Check formatting | `python -m ruff format --check app tests` |
 | Check types | `python -m mypy app` |
 | Format Terraform | `terraform fmt -recursive` |
 
-Format after fixing with Ruff, because its fixes can leave untidy spacing.
+Format after fixing, because the fixes can leave untidy spacing. With the Ruff extension, VS Code formats
+and sorts imports when you save.
 
-Pull requests must pass the tests and lint. The type check still reports known errors, so aim to add no
+Pull requests must pass the tests, Ruff and pylint. The type check still reports known errors, so aim to add no
 new ones. Pull requests are also scanned for vulnerable packages, insecure configuration and committed
 secrets.
 
