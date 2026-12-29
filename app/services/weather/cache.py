@@ -20,7 +20,7 @@ class WeatherCacheEntry:
     latitude: float
     longitude: float
 
-    def is_expired(self, cache_duration_minutes: int = 30) -> bool:
+    def is_expired(self, cache_duration_minutes: float = 30) -> bool:
         """Check if cache entry is expired"""
         expiry_time = self.timestamp + timedelta(minutes=cache_duration_minutes)
         return datetime.now() > expiry_time
@@ -38,7 +38,7 @@ class WeatherCacheEntry:
 class WeatherCache:
     """Manages weather data caching"""
 
-    def __init__(self, cache_duration_minutes: int = 30):
+    def __init__(self, cache_duration_minutes: float = 30):
         self.store: list[WeatherCacheEntry] = []
         self.cache_duration_minutes = cache_duration_minutes
 

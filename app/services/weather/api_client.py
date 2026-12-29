@@ -19,7 +19,7 @@ class WeatherAPIClient:
         self,
         base_url: str,
         timeout: float,
-        cache_duration_minutes: int = 30,
+        cache_duration_minutes: float = 30,
     ):
         self.base_url = base_url
         self.timeout = timeout

@@ -57,7 +57,7 @@ class WeatherService:
         "forecast_days": DEFAULT_FORECAST_DAYS,
     }
 
-    def __init__(self, cache_duration_minutes: int = 30):
+    def __init__(self, cache_duration_minutes: float = 30):
         self.api_client = WeatherAPIClient(
             base_url=settings.weather_api_base_url,
             timeout=settings.weather_api_timeout,
