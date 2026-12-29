@@ -125,8 +125,8 @@ class WeatherService:
         params = {
             "latitude": latitude,
             "longitude": longitude,
-            "forecast_days": forecast_length,
             **self.DEFAULT_PARAMS,
+            "forecast_days": forecast_length,
         }
 
         raw_data = await self.api_client.fetch_weather_data(params)

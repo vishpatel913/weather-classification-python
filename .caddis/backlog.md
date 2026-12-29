@@ -17,11 +17,8 @@ Files are in `.caddis/projects/active/`.
 1. `project-dev-prod-environments` (**INF**)
 2. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
 
-Any time: `task-hourly-forecast-length` (**PY**)
-
 ## Bugs
 
-- [ ] **PY** `forecast_length` of 0, -5 or 17 returns 500 instead of 422: the `Query` limits in `weather_router.py` are longitude's (-180 to 180).
 - [ ] **PY** Every upstream failure becomes a 500. Map the existing exception types to 502 and 504.
 - [ ] **PY** `normalise_float` clamps instead of normalising: 15 in 0-30 gives 15, not 0.5.
 

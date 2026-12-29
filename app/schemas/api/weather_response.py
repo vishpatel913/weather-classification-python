@@ -11,7 +11,7 @@ class WeatherRequestParams(BaseModel):
 
     latitude: float = Field(..., ge=-90, le=90, description="Latitude")
     longitude: float = Field(..., ge=-180, le=180, description="Longitude")
-    forecast_length: int | None = Field(
+    forecast_length: int = Field(
         default=3, ge=1, le=16, description="Request timeline in days (1, 3, 7, 14, 16)"
     )
 

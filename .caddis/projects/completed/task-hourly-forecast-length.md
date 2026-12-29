@@ -1,6 +1,6 @@
 # `/hourly` ignores `forecast_length`
 
-**Status:** Pending
+**Status:** Complete
 **Type:** Task
 
 ## Goal
@@ -29,3 +29,7 @@ https://docs.python.org/3/library/unittest.mock.html#unittest.mock.Mock.call_arg
 
 ## Summary
 - Asking for an hourly forecast of 1 or 7 days now returns that many days.
+
+## Outcome
+Completed 2026-12-29. `DEFAULT_PARAMS` was spread after the caller's length and overwrote it, so it now
+comes first, as in `get_daily_weather`. The new test failed for 1 and 7 days before the fix.
