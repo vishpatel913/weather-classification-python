@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.schemas.weather_data import WeatherForecastData, WeatherDailyForecastData
+from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastData
 from app.services.weather.exceptions import WeatherAPIFormatError
 from app.services.weather.mappers import (
     map_current_weather,

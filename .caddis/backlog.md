@@ -17,21 +17,16 @@ Files are in `.caddis/projects/active/`.
 1. `project-dev-prod-environments` (**INF**)
 2. `project-weather-domain-split` (**DDD**) - paused after Phase 1, on `refactor/improve-domain-split`
 
-Any time: `task-hourly-forecast-length` (**PY**)
-
 ## Bugs
 
-- [ ] **PY** `forecast_length` of 0, -5 or 17 returns 500 instead of 422: the `Query` limits in `weather_router.py` are longitude's (-180 to 180).
 - [ ] **PY** Every upstream failure becomes a 500. Map the existing exception types to 502 and 504.
 - [ ] **PY** `normalise_float` clamps instead of normalising: 15 in 0-30 gives 15, not 0.5.
-- [ ] **PY** `docker-compose` looks broken (read, not run): `Dockerfile.local` starts `main:app` but the code is at `app.main`, and the health check needs `curl`, which slim images lack.
 
 ## Python foundations
 
 - [ ] **PY** Get mypy from 118 errors to 0, then make it a CI check. Good early project: optional values, `TypedDict`, generics.
-- [ ] **PY** Make lint a real CI check: committed code scores 10/10 but `continue-on-error` is still on. Add black and isort.
+- [ ] **PY** Add `ruff format --check` to the CI checks, and drop black, isort and flake8 now that Ruff covers them.
 - [ ] **PY** Tidy packaging: `pyproject.toml` has unused Poetry and pylint sections; choose one tool and one source of versions.
-- [ ] **PY** Fix the README install command (missing `-r`) and document tests and checks.
 - [ ] **PY** Remove dead code: `app/lambda.py`, `app/models/`.
 - [ ] **PY** Use timezone-aware datetimes. "The next few hours" depends on it.
 

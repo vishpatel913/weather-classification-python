@@ -1,8 +1,7 @@
 """Tests for the health check endpoint of the FastAPI application."""
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 
 from app.main import app
 

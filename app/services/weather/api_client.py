@@ -1,13 +1,13 @@
 """Weather API client - handles HTTP communication"""
 
-from typing import List, Optional
+from typing import cast
+
 import httpx
 import structlog
 
 from .cache import WeatherCache
+from .exceptions import WeatherAPIHTTPError, WeatherAPITimeoutError, WeatherServiceError
 from .models import WeatherApiParams, WeatherApiResponse
-
-from .exceptions import WeatherAPITimeoutError, WeatherAPIHTTPError, WeatherServiceError
 
 logger = structlog.get_logger()
 
@@ -19,14 +19,14 @@ class WeatherAPIClient:
         self,
         base_url: str,
         timeout: float,
-        cache_duration_minutes: Optional[int] = None,
+        cache_duration_minutes: float = 30,
     ):
         self.base_url = base_url
         self.timeout = timeout
         self.cache = WeatherCache(cache_duration_minutes)
 
-    def _get_cache_key(self, params: WeatherApiParams) -> List[str]:
-        cache_keys = [params.get("forecast_days")]
+    def _get_cache_key(self, params: WeatherApiParams) -> list[str]:
+        cache_keys = [str(params.get("forecast_days"))]
         for weather_type in ["current", "hourly", "daily"]:
             if weather_type in params:
                 cache_keys.append(weather_type)
@@ -41,13 +41,17 @@ class WeatherAPIClient:
                 cache_keys = self._get_cache_key(params)
                 cached_data = self.cache.get(
                     cache_keys=cache_keys,
-                    latitude=params.get("latitude"),
-                    longitude=params.get("longitude"),
+                    latitude=params["latitude"],
+                    longitude=params["longitude"],
                 )
                 if cached_data:
                     return cached_data
 
-                response = await client.get(f"{self.base_url}/forecast", params=params)
+                response = await client.get(
+                    f"{self.base_url}/forecast",
+                    # httpx does not accept a TypedDict, though it is a plain dict when run
+                    params=cast(dict[str, str | int | float | list[str]], params),
+                )
                 response.raise_for_status()
                 raw_data = response.json()
 
@@ -55,8 +59,8 @@ class WeatherAPIClient:
                 self.cache.set(
                     cache_keys=cache_keys,
                     data=raw_data,
-                    latitude=params.get("latitude"),
-                    longitude=params.get("longitude"),
+                    latitude=params["latitude"],
+                    longitude=params["longitude"],
                 )
                 return raw_data
 

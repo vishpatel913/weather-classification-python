@@ -1,10 +1,10 @@
 """Dependencies shared by routers."""
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
-from fastapi import HTTPException, Request, status
 import structlog
+from fastapi import HTTPException, Request, status
 
 from app.config import settings
 
@@ -18,7 +18,7 @@ class CurrentUser:
     id: str
 
 
-def _get_verified_user_id(event: dict[str, Any]) -> Optional[str]:
+def _get_verified_user_id(event: dict[str, Any]) -> str | None:
     """Reads the user's ID from the claims of a token that API Gateway has checked."""
     authorizer = event.get("requestContext", {}).get("authorizer") or {}
     claims = authorizer.get("claims") or {}

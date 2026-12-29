@@ -23,16 +23,22 @@ services:
       - PORT=8080
 
     # Volume mounts for development
-    # Mounts local .env file into container so changes are reflected
+    # Mounts the settings and code, so the server restarts when the code changes
     volumes:
       - ./.env:/app/.env:ro
+      - ./app:/app/app:ro
 
     # Restart policy
     restart: unless-stopped
 
     # Health check configuration
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/dev/api/health"]
+      # Uses Python because the image has no curl
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8080/dev/api/health')"
       interval: 30s
       timeout: 10s
       retries: 3

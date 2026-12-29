@@ -1,7 +1,7 @@
 """Weather service data models and enums"""
 
 from enum import Enum
-from typing import Optional, TypedDict, Dict, List
+from typing import TypedDict
 
 
 class WeatherDataType(Enum):
@@ -25,26 +25,30 @@ class WeatherApiResponse(TypedDict):
     timezone: str
     timezone_abbreviation: str
     elevation: float
-    current: Optional[Dict[str, WeatherApiResponseValue]]
-    hourly: Optional[List[WeatherApiResponseValue]]
-    daily: Optional[List[WeatherApiResponseValue]]
-    current_units: Optional[Dict[str, str]]
-    hourly_units: Optional[Dict[str, str]]
-    daily_units: Optional[Dict[str, str]]
+    current: dict[str, WeatherApiResponseValue] | None
+    hourly: list[WeatherApiResponseValue] | None
+    daily: list[WeatherApiResponseValue] | None
+    current_units: dict[str, str] | None
+    hourly_units: dict[str, str] | None
+    daily_units: dict[str, str] | None
 
 
-class WeatherApiParams(TypedDict):
+class WeatherApiOptions(TypedDict, total=False):
+    """Optional weather API settings. Open-Meteo uses its own default for any left out"""
+
+    current: list[str]
+    daily: list[str]
+    hourly: list[str]
+
+    timezone: str
+    forecast_days: int
+    wind_speed_unit: str
+    temperature_unit: str
+    precipitation_unit: str
+
+
+class WeatherApiParams(WeatherApiOptions):
     """Model for weather API request parameters"""
 
     latitude: float
     longitude: float
-
-    current: Optional[List[str]]
-    daily: Optional[List[str]]
-    hourly: Optional[List[str]]
-
-    timezone: str = "auto"
-    forecast_days: Optional[int] = 3
-    wind_speed_unit: Optional[str] = "kmh"
-    temperature_unit: Optional[str] = "celsius"
-    precipitation_unit: Optional[str] = "mm"

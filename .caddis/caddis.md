@@ -13,7 +13,7 @@
 | Tests | `venv/bin/python -m pytest` |
 | Lint | `venv/bin/python -m pylint app tests` |
 | Typecheck | `venv/bin/python -m mypy app` |
-| Format check | `venv/bin/python -m black --check app tests` |
+| Format check | `venv/bin/python -m ruff format --check app tests` |
 | Dev server | `venv/bin/python -m app.main` |
 
 Typecheck starts at 118 errors (2026-12-27); until that is fixed, the gate is "no new errors".

@@ -1,9 +1,10 @@
 """Unit tests for WeatherService"""
 
 from unittest.mock import patch
+
 import pytest
 
-from app.schemas.weather_data import WeatherForecastData, WeatherDailyForecastData
+from app.schemas.weather_data import WeatherDailyForecastData, WeatherForecastData
 from app.services.weather.api_client import WeatherAPIClient
 from app.services.weather.service import WeatherService
 
@@ -114,3 +115,24 @@ class TestWeatherService:
         assert now_result.temperature.unit == "°C"
         assert now_result.wind_speed.value == 7.4
         assert now_result.wind_speed.unit == "km/h"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("forecast_length", [1, 7])
+    async def test_get_hourly_weather_requests_forecast_length(
+        self,
+        *,
+        weather_service,
+        mock_weather_api_response,
+        sample_coordinates,
+        mock_hourly_weather_api_response,
+        forecast_length,
+    ):
+        """Test the API is asked for the caller's number of days, not the default 3"""
+        mock_weather_api_response.return_value = mock_hourly_weather_api_response
+
+        await weather_service.get_hourly_weather(
+            **sample_coordinates, forecast_length=forecast_length
+        )
+
+        params = mock_weather_api_response.call_args.args[0]
+        assert params["forecast_days"] == forecast_length

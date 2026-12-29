@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import List, Optional, Any, Dict
+from typing import Any
 
 import structlog
 
@@ -20,7 +20,7 @@ class WeatherCacheEntry:
     latitude: float
     longitude: float
 
-    def is_expired(self, cache_duration_minutes: int = 30) -> bool:
+    def is_expired(self, cache_duration_minutes: float = 30) -> bool:
         """Check if cache entry is expired"""
         expiry_time = self.timestamp + timedelta(minutes=cache_duration_minutes)
         return datetime.now() > expiry_time
@@ -38,13 +38,13 @@ class WeatherCacheEntry:
 class WeatherCache:
     """Manages weather data caching"""
 
-    def __init__(self, cache_duration_minutes: int = 30):
-        self.store: List[WeatherCacheEntry] = []
+    def __init__(self, cache_duration_minutes: float = 30):
+        self.store: list[WeatherCacheEntry] = []
         self.cache_duration_minutes = cache_duration_minutes
 
     def get(
         self, cache_keys: list[str], latitude: float, longitude: float
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Retrieve data from cache if available and not expired"""
         for entry in self.store:
             if entry.matches_request(
@@ -88,7 +88,7 @@ class WeatherCache:
         self.store.clear()
         logger.info("Cache cleared")
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get cache statistics for monitoring"""
         total_entries = len(self.store)
         expired_entries = sum(

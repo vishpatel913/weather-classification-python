@@ -1,53 +1,96 @@
-# weather-classification-python
+# T-Shirt Weather API
 
-## Local Development
+An API that turns weather forecasts into how the day will feel and what to wear. It is built with
+FastAPI, gets its forecasts from [Open-Meteo](https://open-meteo.com/), and runs on AWS Lambda.
 
-### Setting up env
+It serves current, hourly and daily forecasts today. Feel and clothing advice are still being built.
+
+## Quick start
+
+You need Python 3.13.
 
 ```bash
-python3 -m venv venv
+python3.13 -m venv venv
 source venv/bin/activate
-python3 -m pip install requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 ```
 
-### Running
-
-Weather endpoints need a signed-in user. Nobody can sign in to a local server, so `LOCAL_USER_ID` stands
-in for one, and any value works. Set it here or in `.env`. It has no effect once deployed.
+Weather endpoints need a signed-in user. Nobody can sign in to a local server, so `LOCAL_USER_ID`
+stands in for one, and any value works. It has no effect once deployed.
 
 ```bash
-LOCAL_USER_ID=local-user python3 -m app.main
+echo "LOCAL_USER_ID=local-user" >> .env
+python -m app.main
 ```
 
-Then open http://localhost:8080/dev/api/v1/weather/current?latitude=51.5&longitude=-0.1
+The server restarts when you change the code. Try it:
 
-## Calling the deployed API
+- Interactive docs: http://localhost:8080/dev/docs
+- A forecast: http://localhost:8080/dev/api/v1/weather/current?latitude=51.5&longitude=-0.1
 
-Every route except `/api/health` needs a signed-in user, and only an admin can create accounts. This
-needs `jq`, Terraform, and an AWS login that can manage the user pool.
+## Commands
 
-Create a test account. The password needs at least 12 characters:
+Run these from the repo root with the virtual environment active.
 
-```bash
-terraform -chdir=infrastructure init
-POOL_ID=$(terraform -chdir=infrastructure output -raw cognito_user_pool_id)
-EMAIL=you@example.com
-printf 'Password: '; read -rs PASSWORD; echo
+| Task | Command |
+| --- | --- |
+| Run the server | `python -m app.main` |
+| Run the server in Docker (needs `.env`) | `docker compose up --build` |
+| Run all tests | `python -m pytest` |
+| Run matching tests | `python -m pytest tests/unit -k mappers` |
+| Measure test coverage | `python -m pytest --cov=app --cov-report=term-missing` |
+| Lint | `python -m pylint app tests` |
+| Check import order and style | `python -m ruff check app tests` |
+| Fix import order and style | `python -m ruff check --fix app tests` |
+| Format | `python -m ruff format app tests` |
+| Check formatting | `python -m ruff format --check app tests` |
+| Check types | `python -m mypy app` |
+| Format Terraform | `terraform fmt -recursive` |
 
-aws cognito-idp admin-create-user --user-pool-id "$POOL_ID" --username "$EMAIL" \
-  --user-attributes Name=email,Value="$EMAIL" Name=email_verified,Value=true --message-action SUPPRESS
-aws cognito-idp admin-set-user-password --user-pool-id "$POOL_ID" --username "$EMAIL" \
-  --password "$PASSWORD" --permanent
-```
+Format after fixing, because the fixes can leave untidy spacing. With the Ruff extension, VS Code formats
+and sorts imports when you save.
 
-Sign in, then use the token, which lasts 60 minutes:
+Pull requests must pass the tests, Ruff and pylint. The type check still reports known errors, so aim to add no
+new ones. Pull requests are also scanned for vulnerable packages, insecure configuration and committed
+secrets.
 
-```bash
-CLIENT_ID=$(terraform -chdir=infrastructure output -raw cognito_client_id)
-API_URL=$(terraform -chdir=infrastructure output -raw api_gateway_url)
-TOKEN=$(aws cognito-idp initiate-auth --client-id "$CLIENT_ID" --auth-flow USER_PASSWORD_AUTH \
-  --auth-parameters "$(jq -n --arg u "$EMAIL" --arg p "$PASSWORD" '{USERNAME: $u, PASSWORD: $p}')" \
-  --query AuthenticationResult.AccessToken --output text)
+## API
 
-curl -H "Authorization: Bearer $TOKEN" "$API_URL/api/v1/weather/current?latitude=51.5&longitude=-0.1"
-```
+Paths start with `/dev/api`, both locally and when deployed.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /health` | Whether the service is up |
+| `GET /v1/weather/current` | The weather now, and today's forecast |
+| `GET /v1/weather/hourly` | An hour-by-hour forecast, for `forecast_length` days |
+| `GET /v1/weather/daily` | A day-by-day forecast, for `forecast_length` days |
+
+Weather endpoints need a `latitude` and `longitude`. `forecast_length` is optional, from 1 to 16. It
+defaults to 7 for hourly and 3 for daily.
+
+To create an account and call the deployed API, see [AUTH.md](AUTH.md).
+
+## Project layout
+
+| Folder | What it holds |
+| --- | --- |
+| `app/` | The API |
+| `tests/` | Unit tests, which mirror `app/`, and integration tests, which call the endpoints |
+| `infrastructure/` | Terraform for the API: Lambda, API Gateway, Cognito and the image registry |
+| `infrastructure-access/` | Terraform for the AWS roles that GitHub Actions uses |
+| `.caddis/` | Backlog, project plans and working notes |
+
+[STRUCTURE.md](.caddis/map/STRUCTURE.md) goes into more detail, including where new code goes.
+
+## Deployment
+
+- **App:** merging to `main` runs the checks, then deploys to Lambda.
+- **Infrastructure:** pull requests show the Terraform plan. After merging, start the deploy by hand, then
+  review its plan and approve it in GitHub:
+
+  ```bash
+  gh workflow run infrastructure-deploy.yml --ref main
+  ```
+
+- **GitHub's access to AWS:** applied by hand. See the
+  [infrastructure-access README](infrastructure-access/README.md).
